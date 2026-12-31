@@ -1,0 +1,309 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "aurora",
+  "name": "极光夜航",
+  "subtitle": "Aurora Night Flight · 极光玻璃下三分之一",
+  "version": "1.0.0",
+  "author": "LyricStage",
+  "description": "深色半透明玻璃质感的下三分之一舞台：极光光晕、胶片颗粒、黑胶与专辑封面的精致构图。宋体大标题歌词、双语翻译、下一句、曲目信息与细进度条，克制而高级。透明画布上自带柔和阴影，适合直接叠加在直播画面上。",
+  "stage": "stage.html",
+  "styles": [
+    "style.css"
+  ],
+  "script": "skin.js",
+  "preview": "preview.png",
+  "capabilities": [
+    "synced-lyrics",
+    "translation",
+    "next-line",
+    "album-art",
+    "progress",
+    "placeholders",
+    "auto-fit"
+  ],
+  "params": [
+    {
+      "key": "accent",
+      "label": "极光主色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#7fe6d2",
+      "help": "极光光晕、进度条与脉动光点的冷色主调。"
+    },
+    {
+      "key": "accentWarm",
+      "label": "星金点缀",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f0cf9a",
+      "help": "眉题、黑胶标签、翻译星标与下一句标签的暖金点缀。"
+    },
+    {
+      "key": "textColor",
+      "label": "歌词文字",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f6f2e9"
+    },
+    {
+      "key": "mutedColor",
+      "label": "次要文字",
+      "group": "色彩",
+      "type": "color",
+      "default": "#a7b1bf",
+      "help": "翻译、下一句、歌手与时间等次要信息的颜色。"
+    },
+    {
+      "key": "glassColor",
+      "label": "玻璃底色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#070c16",
+      "help": "卡片玻璃层的底色；与「玻璃不透明度」配合使用。"
+    },
+    {
+      "key": "glassOpacity",
+      "label": "玻璃不透明度",
+      "group": "卡片",
+      "type": "range",
+      "min": 0.25,
+      "max": 0.96,
+      "step": 0.01,
+      "default": 0.68,
+      "help": "数值越高越接近实色卡片；0.5 左右能透出直播画面。"
+    },
+    {
+      "key": "glassBlur",
+      "label": "玻璃柔光",
+      "group": "卡片",
+      "type": "range",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 24,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "卡片内部极光柔光的扩散范围：越大越柔和、越铺满卡片；纯渐变实现，无滤镜开销，OBS 透明画布下也真实可见。"
+    },
+    {
+      "key": "radius",
+      "label": "卡片圆角",
+      "group": "卡片",
+      "type": "range",
+      "min": 0,
+      "max": 56,
+      "step": 1,
+      "default": 30,
+      "unit": "px",
+      "cssUnit": "px"
+    },
+    {
+      "key": "cardWidth",
+      "label": "卡片宽度",
+      "group": "卡片",
+      "type": "range",
+      "min": 1480,
+      "max": 1824,
+      "step": 4,
+      "default": 1728,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "1920 宽设计稿上的卡片宽度；默认 1728 即左右各留 96。"
+    },
+    {
+      "key": "offsetX",
+      "label": "水平偏移",
+      "group": "卡片",
+      "type": "range",
+      "min": -120,
+      "max": 120,
+      "step": 1,
+      "default": 0,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "正值向右移动卡片。"
+    },
+    {
+      "key": "offsetY",
+      "label": "垂直偏移",
+      "group": "卡片",
+      "type": "range",
+      "min": -180,
+      "max": 40,
+      "step": 1,
+      "default": 0,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "负值把卡片抬高（例如 -60 可让出底部字幕区）。"
+    },
+    {
+      "key": "lyricsFont",
+      "label": "歌词字体",
+      "group": "排版",
+      "type": "font",
+      "default": "\"LyricStage Serif\", \"Noto Serif SC\", serif",
+      "options": [
+        {
+          "label": "思源宋体 · 推荐",
+          "value": "\"LyricStage Serif\", \"Noto Serif SC\", serif"
+        },
+        {
+          "label": "思源黑体",
+          "value": "\"LyricStage Sans\", \"Noto Sans SC\", sans-serif"
+        },
+        {
+          "label": "霞鹜文楷 · 手写感",
+          "value": "\"LXGW WenKai\", \"Kaiti SC\", serif"
+        }
+      ],
+      "help": "仅影响大标题歌词；翻译与界面标签保持自有字体。"
+    },
+    {
+      "key": "lyricsSize",
+      "label": "歌词字号",
+      "group": "排版",
+      "type": "range",
+      "min": 44,
+      "max": 96,
+      "step": 1,
+      "default": 74,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "超长歌词会自动等比缩小以容纳在两行内。"
+    },
+    {
+      "key": "lyricsWeight",
+      "label": "歌词字重",
+      "group": "排版",
+      "type": "range",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "default": 560,
+      "help": "思源宋体 / 黑体为可变字重，文楷仅 400/500 效果有差异。"
+    },
+    {
+      "key": "lyricsTracking",
+      "label": "歌词字距",
+      "group": "排版",
+      "type": "range",
+      "min": 0,
+      "max": 0.14,
+      "step": 0.01,
+      "default": 0.02,
+      "unit": "em",
+      "cssUnit": "em"
+    },
+    {
+      "key": "translationSize",
+      "label": "翻译字号",
+      "group": "排版",
+      "type": "range",
+      "min": 18,
+      "max": 34,
+      "step": 1,
+      "default": 23,
+      "unit": "px",
+      "cssUnit": "px"
+    },
+    {
+      "key": "nextSize",
+      "label": "下一句字号",
+      "group": "排版",
+      "type": "range",
+      "min": 18,
+      "max": 34,
+      "step": 1,
+      "default": 23,
+      "unit": "px",
+      "cssUnit": "px"
+    },
+    {
+      "key": "align",
+      "label": "歌词对齐",
+      "group": "排版",
+      "type": "select",
+      "default": "left",
+      "options": [
+        { "label": "左对齐 · 推荐", "value": "left" },
+        { "label": "居中", "value": "center" },
+        { "label": "右对齐", "value": "right" }
+      ]
+    },
+    {
+      "key": "showArt",
+      "label": "显示专辑封面",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "关闭后歌词占满卡片宽度；无封面或加载失败时自动显示 LS 占位封面。"
+    },
+    {
+      "key": "showVinyl",
+      "label": "显示黑胶唱片",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "从封面右侧探出的黑胶；播放时旋转，暂停时停转。"
+    },
+    {
+      "key": "showTranslation",
+      "label": "显示英文翻译",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "showNext",
+      "label": "显示下一句",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "前奏阶段会显示第一句；最后一句后自动隐藏。"
+    },
+    {
+      "key": "showProgress",
+      "label": "显示进度条",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "showSource",
+      "label": "显示音源与词源",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "右上角的播放器名称（sourceName）与歌词提供方（providerName）。"
+    },
+    {
+      "key": "showGlow",
+      "label": "显示极光光晕",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "卡片背后的极光色团与星屑；追求极简可关闭。"
+    },
+    {
+      "key": "showGrain",
+      "label": "显示胶片颗粒",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "motion",
+      "label": "环境动效",
+      "group": "动效",
+      "type": "select",
+      "default": "full",
+      "options": [
+        { "label": "完整 · 极光漂移与黑胶旋转", "value": "full" },
+        { "label": "轻柔 · 放慢并减少运动", "value": "subtle" },
+        { "label": "关闭 · 静态画面", "value": "off" }
+      ],
+      "help": "关闭后不播放逐句淡入、黑胶旋转与光晕漂移；进度与歌词仍实时更新。"
+    }
+  ]
+}

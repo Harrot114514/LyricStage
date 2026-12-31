@@ -1,0 +1,779 @@
+/* ==========================================================================
+   LyricStage 示例皮肤 · 深夜电台 / MIDNIGHT RADIO
+   紧凑型单行字幕条 + 小封面 + 台式电台刻度 / 电平表 / 时钟。
+   1920×1080 设计稿（#ls-stage 等比缩放）；透明画布，底部悬浮。
+   示例包 .lskin 源文件，演示 data-lyric 绑定与 window.LyricStage JS API。
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.radio,
+.radio *,
+.radio *::before,
+.radio *::after {
+  box-sizing: border-box;
+}
+
+.radio {
+  --serif: "LyricStage Serif", "Noto Serif SC", "Songti SC", serif;
+  --wenkai: "LXGW WenKai", "LyricStage Serif", serif;
+  --sans: "LyricStage Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "Bricolage Grotesque", "LyricStage Sans", sans-serif;
+
+  --body: var(--chassis, #0e1a22);
+  --cream: var(--textColor, #f6eddc);
+  --amber: var(--accent, #f0b45f);
+  --teal: var(--accent2, #58d6c8);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  color: var(--cream);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  user-select: none;
+  cursor: default;
+}
+
+/* ---------- 机身 ---------- */
+.radio__bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bottomGap, 52) * 1px);
+  width: calc(var(--barWidth, 1680) * 1px);
+  height: 216px;
+  transform: translateX(calc(-50% + var(--offsetX, 0) * 1px));
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr) 306px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0) 15%),
+    radial-gradient(120% 170% at 5% 0%, color-mix(in srgb, var(--amber) 13%, transparent) 0%, transparent 46%),
+    radial-gradient(90% 140% at 100% 100%, color-mix(in srgb, var(--teal) 9%, transparent) 0%, transparent 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--body) 86%, #2b3a46) 0%, var(--body) 44%, color-mix(in srgb, var(--body) 76%, #000) 100%);
+  box-shadow:
+    0 36px 64px -26px rgba(0, 0, 0, 0.74),
+    0 12px 26px -12px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -22px 44px rgba(0, 0, 0, 0.26);
+  overflow: hidden;
+}
+
+.radio__bar::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 0;
+  z-index: 6;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--amber) 85%, transparent) 16%, color-mix(in srgb, var(--amber) 55%, transparent) 50%, color-mix(in srgb, var(--teal) 60%, transparent) 84%, transparent 100%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.radio__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+}
+
+/* 四角小螺丝 */
+.radio__screw {
+  position: absolute;
+  z-index: 7;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #465866 0%, #1a2731 55%, #0a1117 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.6);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.radio__screw::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: rgba(0, 0, 0, 0.55);
+  transform: rotate(-32deg);
+}
+
+.radio__screw--tl { left: 13px; top: 13px; }
+.radio__screw--tr { right: 13px; top: 13px; }
+.radio__screw--bl { left: 13px; bottom: 13px; }
+.radio__screw--br { right: 13px; bottom: 13px; }
+
+/* ---------- 左：小封面 ---------- */
+.radio__cover {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  justify-self: center;
+  width: 148px;
+  height: 148px;
+  margin-left: 4px;
+}
+
+.radio__cover-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0c151c;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--amber) 58%, transparent),
+    0 0 0 6px rgba(5, 9, 13, 0.62),
+    0 0 0 7px rgba(255, 255, 255, 0.06),
+    0 16px 30px -14px rgba(0, 0, 0, 0.86);
+}
+
+.radio__cover-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-radial-gradient(circle at 50% 54%, transparent 0 18px, rgba(246, 237, 220, 0.055) 18px 19px),
+    radial-gradient(130% 110% at 18% 6%, color-mix(in srgb, var(--teal) 34%, #0c151c) 0%, #0c151c 62%, color-mix(in srgb, var(--amber) 26%, #0c151c) 100%);
+}
+
+.radio__cover-note {
+  font-family: var(--serif);
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 1;
+  color: color-mix(in srgb, var(--amber) 88%, transparent);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--amber) 45%, transparent);
+}
+
+.radio__cover img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.radio__cover img[data-empty="true"] {
+  display: none;
+}
+
+.radio__cover-gloss {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(122deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 46%, transparent 74%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+.radio__fm-chip {
+  position: absolute;
+  z-index: 3;
+  left: -4px;
+  bottom: -9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--amber) 90%, #fff) 0%, var(--amber) 100%);
+  color: #111a1f;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  box-shadow:
+    0 5px 12px -3px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+}
+
+.radio__fm-chip i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d94f3a;
+  box-shadow: 0 0 6px rgba(217, 79, 58, 0.8);
+}
+
+/* ---------- 中：调频刻度 + 单行歌词 ---------- */
+.radio__center {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 20px 22px 20px 6px;
+}
+
+.radio__topline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 28px;
+  min-width: 0;
+}
+
+.radio__fm-label {
+  flex: none;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--amber) 46%, transparent);
+  border-radius: 4px;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+
+.radio__tuner {
+  flex: 0 1 356px;
+  min-width: 150px;
+  height: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.radio__tuner-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--cream) 56%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.radio__tuner-track {
+  position: relative;
+  height: 9px;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--cream) 46%, transparent) 1px, transparent 1px);
+  background-size: calc(100% / 20) 7px;
+  background-position: 0 100%;
+  background-repeat: repeat-x;
+}
+
+.radio__tuner-track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--cream) 20%, transparent);
+}
+
+.radio__tuner-needle {
+  position: absolute;
+  top: -3px;
+  left: calc(4% + var(--ls-progress, 0) * 92%);
+  width: 2px;
+  height: 17px;
+  margin-left: -1px;
+  border-radius: 99px;
+  background: var(--amber);
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--amber) 85%, transparent),
+    0 0 18px color-mix(in srgb, var(--amber) 46%, transparent);
+  transform-origin: 50% 100%;
+  transition: left 0.5s linear;
+}
+
+.radio.is-tune .radio__tuner-needle {
+  animation: radio-tune 0.52s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.radio__tuner-needle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--amber) 85%, transparent);
+}
+
+.radio__trackinfo {
+  margin-left: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 380px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--cream) 70%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio__trackinfo > [data-lyric] {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio__trackinfo > [data-empty="true"] {
+  display: none;
+}
+
+.radio__trackinfo-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--teal) 80%, transparent);
+  opacity: 0.85;
+}
+
+.radio__trackinfo-slash {
+  flex: none;
+  font-family: var(--mono);
+  font-style: normal;
+  color: var(--amber);
+  opacity: 0.65;
+}
+
+.radio__trackinfo-slash[data-empty="true"],
+.radio__trackinfo > [data-empty="true"] + .radio__trackinfo-slash {
+  display: none;
+}
+
+.radio__lyric-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.radio__lyric {
+  margin: 0;
+  min-height: 1.32em;
+  font-family: var(--wenkai);
+  font-size: calc(var(--lyricSize, 42) * 1px);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: 0.035em;
+  color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 68px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 68px), transparent 100%);
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.56),
+    0 0 30px color-mix(in srgb, var(--amber) 14%, transparent);
+}
+
+.radio__lyric[data-multiline="true"] {
+  white-space: nowrap;
+}
+
+.radio__lyric.ls-enter {
+  animation: radio-line-in 0.42s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.radio [data-lyric="translation"].ls-enter {
+  animation: radio-sub-in 0.36s ease both;
+}
+
+.radio__sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  min-width: 0;
+}
+
+.radio__sub-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid color-mix(in srgb, var(--teal) 44%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--teal) 14%, transparent);
+  color: var(--teal);
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.radio__translation {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--cream) 58%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.radio__translation[data-empty="true"] {
+  display: none;
+}
+
+:root[data-has-translation="false"] .radio .radio__sub {
+  display: none;
+}
+
+/* 占位态字体微调 */
+:root[data-placeholder="missing"] .radio .radio__lyric,
+:root[data-placeholder="error"] .radio .radio__lyric,
+:root[data-placeholder="loading"] .radio .radio__lyric {
+  font-size: calc(var(--lyricSize, 42) * 0.8px);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--cream) 62%, transparent);
+}
+
+:root[data-placeholder="loading"] .radio .radio__lyric {
+  animation: radio-pulse 1.8s ease-in-out infinite;
+}
+
+:root[data-placeholder="prelude"] .radio .radio__lyric,
+:root[data-placeholder="instrumental"] .radio .radio__lyric {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--cream) 82%, transparent);
+}
+
+/* ---------- 右：台名 / 时钟 / 电平 ---------- */
+.radio__side {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 11px;
+  padding: 20px 28px 20px 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.075);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 34%);
+}
+
+.radio__side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 20px;
+  min-width: 0;
+}
+
+.radio__station {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  color: var(--amber);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--amber) 36%, transparent);
+}
+
+.radio__onair {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--cream) 42%, transparent);
+  white-space: nowrap;
+}
+
+.radio__onair-on {
+  display: none;
+}
+
+.radio__lamp {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cream) 26%, transparent);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+:root[data-playing="true"] .radio .radio__onair {
+  color: color-mix(in srgb, var(--cream) 86%, transparent);
+}
+
+:root[data-playing="true"] .radio .radio__onair-on {
+  display: inline;
+}
+
+:root[data-playing="true"] .radio .radio__onair-off {
+  display: none;
+}
+
+:root[data-playing="true"] .radio .radio__lamp {
+  background: #ff5a47;
+  box-shadow: 0 0 10px rgba(255, 90, 71, 0.9);
+}
+
+.radio__clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 42px;
+  min-width: 0;
+}
+
+.radio__clock {
+  font-family: var(--mono);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--cream);
+  text-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.48),
+    0 0 24px color-mix(in srgb, var(--amber) 16%, transparent);
+  white-space: nowrap;
+}
+
+.radio__clock-sec {
+  align-self: flex-end;
+  margin-bottom: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--teal);
+  font-variant-numeric: tabular-nums;
+}
+
+.radio__elapsed {
+  margin-left: auto;
+  align-self: flex-end;
+  margin-bottom: 3px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--cream) 50%, transparent);
+  white-space: nowrap;
+}
+
+.radio__elapsed i {
+  font-style: normal;
+  color: var(--amber);
+  opacity: 0.75;
+}
+
+.radio__vu-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 38px;
+  min-width: 0;
+}
+
+.radio__vu-label {
+  flex: none;
+  align-self: center;
+  font-family: var(--mono);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--cream) 38%, transparent);
+  white-space: nowrap;
+}
+
+.radio__vu {
+  flex: 1 1 auto;
+  height: 36px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 0 2px 3px;
+  border-bottom: 1px solid color-mix(in srgb, var(--cream) 16%, transparent);
+  min-width: 0;
+}
+
+.radio__vu i {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(to top, var(--teal) 0%, color-mix(in srgb, var(--teal) 46%, var(--amber)) 58%, var(--amber) 100%);
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--vu, 0.16));
+  opacity: 0.9;
+  transition: transform 0.07s linear;
+}
+
+.radio__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.radio__progress i {
+  display: block;
+  height: 100%;
+  width: calc(var(--ls-progress, 0) * 100%);
+  background: linear-gradient(90deg, var(--teal) 0%, var(--amber) 100%);
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--amber) 62%, transparent);
+  transition: width 0.2s linear;
+}
+
+/* ---------- 参数 ---------- */
+:root[data-param-showdial="0"] .radio .radio__tuner,
+:root[data-param-showdial="0"] .radio .radio__fm-label {
+  display: none;
+}
+
+:root[data-param-showdial="0"] .radio .radio__trackinfo {
+  margin-left: auto;
+}
+
+:root[data-param-showmeter="0"] .radio .radio__vu-row {
+  display: none;
+}
+
+:root[data-param-showclock="0"] .radio .radio__clock,
+:root[data-param-showclock="0"] .radio .radio__clock-sec {
+  display: none;
+}
+
+:root[data-param-showclock="0"] .radio .radio__clock-row {
+  height: 20px;
+  align-items: center;
+}
+
+:root[data-param-showclock="0"] .radio .radio__elapsed {
+  margin-left: 0;
+  align-self: center;
+  margin-bottom: 0;
+}
+
+/* ---------- 动效 ---------- */
+@keyframes radio-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes radio-sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes radio-pulse {
+  0%,
+  100% {
+    opacity: 0.44;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+@keyframes radio-tune {
+  0% {
+    transform: scaleY(1);
+    filter: brightness(1);
+  }
+  38% {
+    transform: scaleY(1.38);
+    filter: brightness(1.55);
+  }
+  100% {
+    transform: scaleY(1);
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio *,
+  .radio *::before,
+  .radio *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

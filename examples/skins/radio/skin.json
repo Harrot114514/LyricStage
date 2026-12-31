@@ -1,0 +1,129 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "radio",
+  "name": "深夜电台",
+  "subtitle": "Midnight Radio · 示例皮肤包",
+  "version": "1.0.0",
+  "author": "LyricStage 示例工坊",
+  "description": "一张悬浮在画面底部的台式收音机：小封面、88–108 MHz 调频刻度、单行文楷歌词与译文、ON AIR 指示灯、电平表与本地时钟。自带 skin.js，演示 data-lyric 绑定与 window.LyricStage 的 onState / onFrame / on 事件能力。可直接作为 .lskin 示例包导入、导出与二次改造。",
+  "stage": "stage.html",
+  "styles": ["style.css"],
+  "script": "skin.js",
+  "preview": "preview.png",
+  "capabilities": ["synced-lyrics", "translation", "album-art", "progress", "placeholders", "js-api", "example"],
+  "params": [
+    {
+      "key": "accent",
+      "label": "调频暖橙",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f0b45f",
+      "help": "刻度指针、进度条、台名与 ON AIR 氛围的主色"
+    },
+    {
+      "key": "accent2",
+      "label": "电平青",
+      "group": "色彩",
+      "type": "color",
+      "default": "#58d6c8",
+      "help": "电平条、秒数、译文标记与小封面光晕的辅助色"
+    },
+    {
+      "key": "chassis",
+      "label": "机身底色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#0e1a22",
+      "help": "收音机机身的主色；深蓝黑、墨绿或胡桃木色都成立"
+    },
+    {
+      "key": "textColor",
+      "label": "字幕奶油白",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f6eddc",
+      "help": "歌词、标题与时钟的文字色"
+    },
+    {
+      "key": "lyricSize",
+      "label": "歌词字号",
+      "group": "排版",
+      "type": "range",
+      "default": 42,
+      "min": 28,
+      "max": 54,
+      "step": 1,
+      "unit": "px",
+      "help": "单行歌词字号（1920 设计稿像素）；超长句在右端柔和渐隐"
+    },
+    {
+      "key": "stationName",
+      "label": "电台呼号",
+      "group": "排版",
+      "type": "text",
+      "default": "MIDNIGHT FM 98.6",
+      "help": "显示在右侧的台名；通过 CSS 变量注入，可改成自己的频道名（建议 8–18 个字符）"
+    },
+    {
+      "key": "barWidth",
+      "label": "字幕条宽度",
+      "group": "布局",
+      "type": "range",
+      "default": 1680,
+      "min": 1200,
+      "max": 1800,
+      "step": 10,
+      "unit": "px",
+      "help": "机身宽度；居中于舞台底部"
+    },
+    {
+      "key": "bottomGap",
+      "label": "距底部距离",
+      "group": "布局",
+      "type": "range",
+      "default": 52,
+      "min": 20,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "help": "字幕条底部与舞台边缘的距离"
+    },
+    {
+      "key": "offsetX",
+      "label": "水平偏移",
+      "group": "布局",
+      "type": "range",
+      "default": 0,
+      "min": -240,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "help": "在居中基础上左右平移，避开主播画面或字幕组"
+    },
+    {
+      "key": "showDial",
+      "label": "调频刻度",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示 88–108 MHz 刻度与随进度移动的指针；关闭后歌词上移一行"
+    },
+    {
+      "key": "showMeter",
+      "label": "电平表",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示由 skin.js 逐帧驱动的 SIGNAL 电平条；关闭后右侧只保留台名与时钟"
+    },
+    {
+      "key": "showClock",
+      "label": "本地时钟",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示由 skin.js 每秒刷新的本地时间；关闭后保留播放时间"
+    }
+  ]
+}

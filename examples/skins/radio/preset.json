@@ -1,0 +1,17 @@
+{
+  "params": {
+    "accent": "#f0b45f",
+    "accent2": "#58d6c8",
+    "chassis": "#0e1a22",
+    "textColor": "#f6eddc",
+    "lyricSize": 42,
+    "stationName": "MIDNIGHT FM 98.6",
+    "barWidth": 1680,
+    "bottomGap": 52,
+    "offsetX": 0,
+    "showDial": true,
+    "showMeter": true,
+    "showClock": true
+  },
+  "customCss": ""
+}

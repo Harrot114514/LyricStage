@@ -1,0 +1,128 @@
+'use strict';
+
+// 两首原创演示曲目（词曲均为本项目原创，仅用于皮肤预览与功能演示）。
+// 歌词含中文原文与英文翻译，便于展示双语歌词效果。
+
+const DEMOS = [
+  {
+    id: 'starlight',
+    title: '星河入梦',
+    artist: '林间晚风',
+    album: '夜航手记',
+    description: '原创氛围流行 · 深色舞台首选试听',
+    coverUrl: '/demo/starlight.svg',
+    durationMs: 90000,
+    accent: '#ffd9a3',
+    lrc: [
+      '[ti:星河入梦]',
+      '[ar:林间晚风]',
+      '[al:夜航手记]',
+      '[00:00.00]星河入梦',
+      '[00:05.00]把夜色折成一封信',
+      '[00:09.50]寄给还没入睡的星',
+      '[00:14.00]风从很远的地方来',
+      '[00:18.50]轻轻念出你的名字',
+      '[00:23.50]我们沿着月光走',
+      '[00:28.00]走过人间的潮汐',
+      '[00:32.50]每一颗迷路的心',
+      '[00:37.00]都会有一盏灯等你',
+      '[00:42.00]星河入梦 晚风作序',
+      '[00:47.00]我把整片天空读给你听',
+      '[00:52.50]若长夜太安静',
+      '[00:57.00]就让歌词替我说一句',
+      '[01:02.00]晚安 正在发光的你',
+      '[01:07.50]愿所有奔赴都有回音',
+      '[01:13.00]星河入梦 我们不散',
+      '[01:18.50]直到晨光把梦轻轻合上',
+    ].join('\n'),
+    translation: [
+      '[00:00.00]Starlight Lullaby',
+      '[00:05.00]I fold the night into a letter',
+      '[00:09.50]and send it to the stars still awake',
+      '[00:14.00]The wind arrives from somewhere far',
+      '[00:18.50]and softly spells out your name',
+      '[00:23.50]We walk along the moonlight',
+      '[00:28.00]across the tides of this world',
+      '[00:32.50]Every heart that loses its way',
+      '[00:37.00]will find a light waiting there',
+      '[00:42.00]Starlight in dreams, the evening wind writes the preface',
+      '[00:47.00]I read the whole sky aloud to you',
+      '[00:52.50]If the long night grows too quiet',
+      '[00:57.00]let these lyrics speak for me',
+      '[01:02.00]Goodnight, you who are glowing',
+      '[01:07.50]May every journey find its echo',
+      '[01:13.00]Starlight in dreams, we will not drift apart',
+      '[01:18.50]until the morning softly closes the dream',
+    ].join('\n'),
+  },
+  {
+    id: 'evening-letter',
+    title: '晚风来信',
+    artist: '松屿',
+    album: '落日邮局',
+    description: '原创民谣叙事 · 暖色与浅色皮肤试听',
+    coverUrl: '/demo/evening-letter.svg',
+    durationMs: 89000,
+    accent: '#f29b6d',
+    lrc: [
+      '[ti:晚风来信]',
+      '[ar:松屿]',
+      '[al:落日邮局]',
+      '[00:00.00]晚风来信',
+      '[00:05.00]落日把屋檐染成橘色',
+      '[00:09.50]邮差摇响旧单车的铃',
+      '[00:14.00]我拆开你寄来的晚风',
+      '[00:18.50]里面藏着半座城的灯火',
+      '[00:23.50]你说夏天就要结束了',
+      '[00:28.00]蝉声还停在窗台不肯走',
+      '[00:32.50]没关系 有些话不必说出口',
+      '[00:37.00]风会替你轻轻翻到那一页',
+      '[00:42.00]晚风来信 写着未完待续',
+      '[00:47.00]写着你还在我的明天里',
+      '[00:52.00]等最后一班渡轮靠岸',
+      '[00:57.00]我们就把故事留给潮汐',
+      '[01:02.00]晚风来信 请替我拥抱你',
+      '[01:07.00]在每个黄昏都如约而至',
+      '[01:12.00]等下一次风吹过这里',
+      '[01:17.00]我还在落款处 等你',
+    ].join('\n'),
+    translation: [
+      '[00:00.00]A Letter by Evening Wind',
+      '[00:05.00]The sunset paints the eaves in tangerine',
+      '[00:09.50]the postman rings his old bicycle bell',
+      '[00:14.00]I open the evening wind you sent me',
+      '[00:18.50]half the city\u2019s lights are tucked inside',
+      '[00:23.50]You say that summer is about to end',
+      '[00:28.00]while the cicadas linger on the sill',
+      '[00:32.50]It\u2019s okay, some words don\u2019t need to be spoken',
+      '[00:37.00]the wind will gently turn to that page for you',
+      '[00:42.00]A letter by evening wind, to be continued',
+      '[00:47.00]saying you are still in my tomorrow',
+      '[00:52.00]When the last ferry reaches the shore',
+      '[00:57.00]we\u2019ll leave our story to the tide',
+      '[01:02.00]A letter by evening wind, let it hold you for me',
+      '[01:07.00]arriving faithfully at every dusk',
+      '[01:12.00]When the next breeze passes through here',
+      '[01:17.00]I\u2019ll still be waiting at the signature line',
+    ].join('\n'),
+  },
+];
+
+function getDemo(id) {
+  return DEMOS.find((d) => d.id === id) || null;
+}
+
+function demoSummary(d) {
+  return {
+    id: d.id,
+    title: d.title,
+    artist: d.artist,
+    album: d.album,
+    description: d.description,
+    coverUrl: d.coverUrl,
+    durationMs: d.durationMs,
+    accent: d.accent,
+  };
+}
+
+module.exports = { DEMOS, getDemo, demoSummary };

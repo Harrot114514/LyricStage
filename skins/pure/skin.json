@@ -1,0 +1,187 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "pure",
+  "name": "纯歌词",
+  "subtitle": "Lyrics Only · 标题与歌词",
+  "version": "1.2.0",
+  "author": "LyricStage",
+  "description": "直播用的极简歌词舞台：标题、歌手、当前歌词、可选翻译，以及一条细细的进度线。每个组件都能单独开关、单独调样式，并且可以在预览里拖动或用像素坐标精确定位。",
+  "stage": "stage.html",
+  "styles": [
+    "style.css"
+  ],
+  "preview": "preview.png",
+  "capabilities": [
+    "title",
+    "artist",
+    "translation",
+    "progress",
+    "synced-lyrics"
+  ],
+  "params": [
+    { "key": "showTitle", "label": "显示标题", "group": "组件", "type": "toggle", "default": true },
+    { "key": "showArtist", "label": "显示歌手", "group": "组件", "type": "toggle", "default": true },
+    { "key": "showTranslation", "label": "显示翻译", "group": "组件", "type": "toggle", "default": false },
+    { "key": "showProgress", "label": "显示进度条", "group": "组件", "type": "toggle", "default": true },
+    { "key": "showTimes", "label": "显示时间数字", "group": "组件", "type": "toggle", "default": true },
+    {
+      "key": "stageWidth",
+      "label": "舞台宽度",
+      "group": "舞台",
+      "type": "range",
+      "default": 2560,
+      "min": 640,
+      "max": 7680,
+      "step": 1,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "与 OBS 浏览器源的宽度保持一致"
+    },
+    {
+      "key": "stageHeight",
+      "label": "舞台高度",
+      "group": "舞台",
+      "type": "range",
+      "default": 1440,
+      "min": 360,
+      "max": 4320,
+      "step": 1,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "与 OBS 浏览器源的高度保持一致"
+    },
+    {
+      "key": "offsetX",
+      "label": "整体 X 位置",
+      "group": "布局",
+      "type": "range",
+      "default": 0,
+      "min": -7680,
+      "max": 7680,
+      "step": 1,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "所有组件统一加上的水平偏移（正数向右）"
+    },
+    {
+      "key": "offsetY",
+      "label": "整体 Y 位置",
+      "group": "布局",
+      "type": "range",
+      "default": 0,
+      "min": -4320,
+      "max": 4320,
+      "step": 1,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "所有组件统一加上的垂直偏移（正数向下）"
+    },
+    {
+      "key": "titleFont",
+      "label": "标题字体",
+      "group": "标题",
+      "type": "font",
+      "default": "'LyricStage Serif', 'Songti SC', serif",
+      "options": [
+        { "label": "文艺宋体", "value": "'LyricStage Serif', 'Songti SC', serif" },
+        { "label": "清晰黑体", "value": "'LyricStage Sans', 'Microsoft YaHei', sans-serif" },
+        { "label": "手写文楷", "value": "'LXGW WenKai', 'KaiTi', serif" }
+      ]
+    },
+    { "key": "titleSize", "label": "标题字号", "group": "标题", "type": "range", "default": 40, "min": 18, "max": 120, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "titleColor", "label": "标题颜色", "group": "标题", "type": "color", "default": "#f7f3e8" },
+    { "key": "posTitleX", "label": "标题 X 位置", "group": "标题", "type": "range", "default": 1280, "min": 0, "max": 7680, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "posTitleY", "label": "标题 Y 位置", "group": "标题", "type": "range", "default": 944, "min": 0, "max": 4320, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "artistSize", "label": "歌手字号", "group": "歌手", "type": "range", "default": 25, "min": 12, "max": 80, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "artistColor", "label": "歌手颜色", "group": "歌手", "type": "color", "default": "#c9ced8" },
+    { "key": "posArtistX", "label": "歌手 X 位置", "group": "歌手", "type": "range", "default": 1280, "min": 0, "max": 7680, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "posArtistY", "label": "歌手 Y 位置", "group": "歌手", "type": "range", "default": 988, "min": 0, "max": 4320, "step": 1, "unit": "px", "cssUnit": "px" },
+    {
+      "key": "fontFamily",
+      "label": "歌词字体",
+      "group": "歌词",
+      "type": "font",
+      "default": "'LyricStage Sans', 'Microsoft YaHei', sans-serif",
+      "options": [
+        { "label": "清晰黑体", "value": "'LyricStage Sans', 'Microsoft YaHei', sans-serif" },
+        { "label": "文艺宋体", "value": "'LyricStage Serif', 'Songti SC', serif" },
+        { "label": "手写文楷", "value": "'LXGW WenKai', 'KaiTi', serif" }
+      ]
+    },
+    { "key": "fontSize", "label": "歌词字号", "group": "歌词", "type": "range", "default": 101, "min": 36, "max": 220, "step": 1, "unit": "px", "cssUnit": "px" },
+    {
+      "key": "fontWeight",
+      "label": "字重",
+      "group": "歌词",
+      "type": "select",
+      "default": "700",
+      "options": [
+        { "label": "常规 500", "value": "500" },
+        { "label": "半粗 600", "value": "600" },
+        { "label": "粗体 700", "value": "700" },
+        { "label": "特粗 800", "value": "800" }
+      ]
+    },
+    { "key": "textColor", "label": "歌词颜色", "group": "歌词", "type": "color", "default": "#ffffff" },
+    { "key": "posCurrentX", "label": "歌词 X 位置", "group": "歌词", "type": "range", "default": 1280, "min": 0, "max": 7680, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "posCurrentY", "label": "歌词 Y 位置", "group": "歌词", "type": "range", "default": 1148, "min": 0, "max": 4320, "step": 1, "unit": "px", "cssUnit": "px" },
+    {
+      "key": "translationFont",
+      "label": "翻译字体",
+      "group": "翻译",
+      "type": "font",
+      "default": "'LyricStage Sans', 'Microsoft YaHei', sans-serif",
+      "options": [
+        { "label": "清晰黑体", "value": "'LyricStage Sans', 'Microsoft YaHei', sans-serif" },
+        { "label": "文艺宋体", "value": "'LyricStage Serif', 'Songti SC', serif" },
+        { "label": "手写文楷", "value": "'LXGW WenKai', 'KaiTi', serif" }
+      ]
+    },
+    { "key": "translationSize", "label": "翻译字号", "group": "翻译", "type": "range", "default": 40, "min": 16, "max": 96, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "translationColor", "label": "翻译颜色", "group": "翻译", "type": "color", "default": "#e8ebf0" },
+    { "key": "posTranslationX", "label": "翻译 X 位置", "group": "翻译", "type": "range", "default": 1280, "min": 0, "max": 7680, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "posTranslationY", "label": "翻译 Y 位置", "group": "翻译", "type": "range", "default": 1232, "min": 0, "max": 4320, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "progressWidth", "label": "进度条宽度", "group": "进度", "type": "range", "default": 610, "min": 120, "max": 1800, "step": 10, "unit": "px", "cssUnit": "px" },
+    { "key": "progressColor", "label": "进度条颜色", "group": "进度", "type": "color", "default": "#ffffff" },
+    { "key": "posProgressX", "label": "进度 X 位置", "group": "进度", "type": "range", "default": 1280, "min": 0, "max": 7680, "step": 1, "unit": "px", "cssUnit": "px" },
+    { "key": "posProgressY", "label": "进度 Y 位置", "group": "进度", "type": "range", "default": 1280, "min": 0, "max": 4320, "step": 1, "unit": "px", "cssUnit": "px" },
+    {
+      "key": "align",
+      "label": "文字对齐（多行时）",
+      "group": "布局",
+      "type": "select",
+      "default": "center",
+      "options": [
+        { "label": "居中", "value": "center" },
+        { "label": "左对齐", "value": "left" },
+        { "label": "右对齐", "value": "right" }
+      ]
+    },
+    {
+      "key": "shadow",
+      "label": "文字阴影",
+      "group": "布局",
+      "type": "select",
+      "default": "strong",
+      "options": [
+        { "label": "强 · 适合明亮画面", "value": "strong" },
+        { "label": "柔 · 适合深色画面", "value": "soft" },
+        { "label": "关闭", "value": "none" }
+      ]
+    },
+    { "key": "showBackdrop", "label": "深色底衬", "group": "布局", "type": "toggle", "default": false },
+    { "key": "backdropOpacity", "label": "底衬浓度", "group": "布局", "type": "range", "default": 55, "min": 0, "max": 100, "step": 1, "unit": "%" },
+    {
+      "key": "motion",
+      "label": "逐句淡入",
+      "group": "动效",
+      "type": "select",
+      "default": "fade",
+      "options": [
+        { "label": "淡入", "value": "fade" },
+        { "label": "关闭", "value": "none" }
+      ]
+    }
+  ]
+}

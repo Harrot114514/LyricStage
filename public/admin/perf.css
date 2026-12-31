@@ -1,0 +1,75 @@
+/* 性能优化覆盖层：去掉高级控制台中最耗性能的持续动画与实时模糊。
+ * 视觉结构保持不变，但不再让每个面板/整屏背景反复重绘。 */
+
+/* 全局颗粒与侧栏颗粒：全屏 mix-blend-mode 在滚动/动画时会持续合成，移除。 */
+body::before,
+.sidebar::after {
+  display: none !important;
+}
+
+/* 实时 backdrop-filter 是卡顿主因之一，改成不透明度更高的纯色/渐变。 */
+.topbar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(11, 13, 12, 0.97) !important;
+}
+.conn-banner {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: linear-gradient(90deg, rgba(80, 62, 28, 0.96), rgba(74, 40, 26, 0.96)) !important;
+}
+.modal::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(4, 6, 5, 0.86) !important;
+}
+.skin-card__source {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(6, 8, 7, 0.84) !important;
+}
+.drop-overlay {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(5, 7, 6, 0.93) !important;
+}
+.nav-scrim {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(4, 6, 5, 0.82) !important;
+}
+
+/* 预览背景：保留静态渐变氛围，停止整屏漂移动画并去掉大面积滤镜光束/混合模式。 */
+.room__bg {
+  inset: 0 !important;
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+.room__beam {
+  display: none !important;
+}
+.room__grain {
+  display: none !important;
+}
+.room__vignette {
+  box-shadow: none !important;
+}
+
+/* 去除纯装饰性的持续动画（加载转圈等状态动画仍保留）。 */
+.demo-card__eq i,
+.demo-row__eq i,
+.monitor__onair .dot,
+.monitor__onair.is-live .dot,
+.pulse-dot {
+  animation: none !important;
+}
+.demo-card__eq i,
+.demo-row__eq i {
+  opacity: 0.55;
+}
+
+/* 让无动画时卡片等元素的过渡更轻；不影响操作反馈。 */
+.view {
+  animation-duration: 0.22s !important;
+}

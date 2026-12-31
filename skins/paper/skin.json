@@ -1,0 +1,294 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "paper",
+  "name": "纸上留白",
+  "subtitle": "Paper & Verse · 浅色编辑诗歌卡片",
+  "version": "1.0.0",
+  "author": "LyricStage",
+  "description": "一张浮在直播画面上的米白纸页：宋体与文楷混排、细线分栏、朱红印章与极淡纸纹，透明画布不遮挡主播与画面。适合深夜电台、读书、民谣与生活方式直播，与全屏深色的电影皮肤形成明暗对照。",
+  "stage": "stage.html",
+  "styles": ["style.css"],
+  "preview": "preview.png",
+  "capabilities": ["synced-lyrics", "translation", "album-art", "progress", "placeholders", "light-theme"],
+  "params": [
+    {
+      "key": "paperColor",
+      "label": "纸张底色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f5eee0",
+      "help": "卡片纸面颜色；米白、燕麦或淡灰绿都很适合编辑风"
+    },
+    {
+      "key": "inkColor",
+      "label": "墨色 · 正文",
+      "group": "色彩",
+      "type": "color",
+      "default": "#221e18",
+      "help": "歌词、曲名与细线的墨色；浅纸上建议保持深墨"
+    },
+    {
+      "key": "accent",
+      "label": "朱红 · 点睛",
+      "group": "色彩",
+      "type": "color",
+      "default": "#c0402a",
+      "help": "印章、当前句标记、进度与印章小字的点睛色"
+    },
+    {
+      "key": "mutedColor",
+      "label": "淡墨 · 次要文字",
+      "group": "色彩",
+      "type": "color",
+      "default": "#7a6b57",
+      "help": "专辑名、来源与页脚说明等次要信息的颜色"
+    },
+    {
+      "key": "fontStyle",
+      "label": "歌词正文字体",
+      "group": "排版",
+      "type": "select",
+      "default": "serif",
+      "options": [
+        { "label": "宋体 · 编辑感", "value": "serif" },
+        { "label": "文楷 · 手札感", "value": "wenkai" }
+      ],
+      "help": "当前歌词使用宋体或文楷；译文始终使用文楷，形成宋楷混排"
+    },
+    {
+      "key": "lyricSize",
+      "label": "当前歌词字号",
+      "group": "排版",
+      "type": "range",
+      "default": 64,
+      "min": 44,
+      "max": 92,
+      "step": 1,
+      "unit": "px",
+      "help": "1920×1080 设计稿像素，运行时自动等比缩放；长句会自动换行"
+    },
+    {
+      "key": "lineHeight",
+      "label": "歌词行高",
+      "group": "排版",
+      "type": "range",
+      "default": 1.55,
+      "min": 1.3,
+      "max": 2,
+      "step": 0.05,
+      "help": "当前歌词的行距倍数；诗歌感建议 1.55–1.75"
+    },
+    {
+      "key": "titleSize",
+      "label": "曲名字号",
+      "group": "排版",
+      "type": "range",
+      "default": 34,
+      "min": 26,
+      "max": 52,
+      "step": 1,
+      "unit": "px",
+      "help": "曲目名称的宋体字号；最多显示两行"
+    },
+    {
+      "key": "translationSize",
+      "label": "翻译字号",
+      "group": "排版",
+      "type": "range",
+      "default": 28,
+      "min": 20,
+      "max": 38,
+      "step": 1,
+      "unit": "px",
+      "help": "文楷译文的字号；最多显示两行"
+    },
+    {
+      "key": "align",
+      "label": "歌词对齐",
+      "group": "排版",
+      "type": "select",
+      "default": "left",
+      "options": [
+        { "label": "左对齐 · 书页感", "value": "left" },
+        { "label": "居中 · 诗笺感", "value": "center" },
+        { "label": "右对齐 · 题跋感", "value": "right" }
+      ],
+      "help": "只影响诗句区域；刊头与曲目信息保持左对齐"
+    },
+    {
+      "key": "showCover",
+      "label": "小幅专辑封面",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "右上角的照片式小封面；关闭后成为纯文字卡片"
+    },
+    {
+      "key": "showMeta",
+      "label": "曲名与歌手",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示曲名、歌手、专辑与小封面；关闭后只保留歌词"
+    },
+    {
+      "key": "showTranslation",
+      "label": "显示翻译",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "有译文时显示文楷副行；无译文时自动隐藏"
+    },
+    {
+      "key": "showNext",
+      "label": "显示下一句",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "以虚线分隔的下一句提示；前奏时显示第一句"
+    },
+    {
+      "key": "showFooter",
+      "label": "页脚与进度",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示时间、细线进度条与来源信息"
+    },
+    {
+      "key": "showSeal",
+      "label": "朱红印章",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "右上角的「留白」小印章；关闭后更素净"
+    },
+    {
+      "key": "showHeader",
+      "label": "刊头",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示「纸上留白 · PAPER & VERSE」刊头与期号"
+    },
+    {
+      "key": "grain",
+      "label": "纸纹颗粒",
+      "group": "背景",
+      "type": "range",
+      "default": 55,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "help": "纸张纤维、噪点与印刷颗粒的强度；0 为光滑纸面"
+    },
+    {
+      "key": "shadow",
+      "label": "纸张投影",
+      "group": "背景",
+      "type": "range",
+      "default": 82,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "help": "卡片浮起的柔和投影与纸边立体感"
+    },
+    {
+      "key": "backdrop",
+      "label": "背景压暗",
+      "group": "背景",
+      "type": "range",
+      "default": 0,
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "unit": "%",
+      "help": "在卡片外轻压暗直播画面；默认 0 保持全透明，画面较花时可调至 25–40"
+    },
+    {
+      "key": "motion",
+      "label": "细微动效",
+      "group": "动效",
+      "type": "toggle",
+      "default": true,
+      "help": "印章轻呼吸、进度圆点脉动与行切换淡入；关闭后保持静态"
+    },
+    {
+      "key": "cardWidth",
+      "label": "卡片宽度",
+      "group": "位置",
+      "type": "range",
+      "default": 880,
+      "min": 600,
+      "max": 1080,
+      "step": 10,
+      "unit": "px",
+      "help": "纸张宽度（设计稿像素）；越宽歌词每行容纳的字越多"
+    },
+    {
+      "key": "cardAlign",
+      "label": "水平位置",
+      "group": "位置",
+      "type": "select",
+      "default": "left",
+      "options": [
+        { "label": "靠左 · 给画面留白", "value": "left" },
+        { "label": "居中 · 诗笺陈列", "value": "center" },
+        { "label": "靠右 · 对话镜头", "value": "right" }
+      ],
+      "help": "卡片在舞台上的水平停靠位置"
+    },
+    {
+      "key": "vAlign",
+      "label": "垂直位置",
+      "group": "位置",
+      "type": "select",
+      "default": "middle",
+      "options": [
+        { "label": "靠上", "value": "top" },
+        { "label": "垂直居中", "value": "middle" },
+        { "label": "靠下", "value": "bottom" }
+      ],
+      "help": "卡片在舞台上的垂直停靠位置"
+    },
+    {
+      "key": "offsetX",
+      "label": "水平微调",
+      "group": "位置",
+      "type": "range",
+      "default": 0,
+      "min": -260,
+      "max": 260,
+      "step": 4,
+      "unit": "px",
+      "help": "在停靠位置基础上左右微调"
+    },
+    {
+      "key": "offsetY",
+      "label": "垂直微调",
+      "group": "位置",
+      "type": "range",
+      "default": 0,
+      "min": -180,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "help": "在停靠位置基础上上下微调"
+    },
+    {
+      "key": "rotate",
+      "label": "卡片倾角",
+      "group": "位置",
+      "type": "range",
+      "default": -0.35,
+      "min": -2,
+      "max": 2,
+      "step": 0.1,
+      "unit": "deg",
+      "help": "纸页的轻微倾斜；0 为完全摆正"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#050814"/>
+      <stop offset="0.48" stop-color="#101735"/>
+      <stop offset="0.82" stop-color="#221d45"/>
+      <stop offset="1" stop-color="#34203f"/>
+    </linearGradient>
+    <radialGradient id="horizon" cx="0.64" cy="0.35" r="0.62">
+      <stop offset="0" stop-color="#ffe9c2" stop-opacity="0.50"/>
+      <stop offset="0.28" stop-color="#e7a16e" stop-opacity="0.26"/>
+      <stop offset="0.62" stop-color="#7d6ac2" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#060917" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="0.34" cy="0.28" r="0.8">
+      <stop offset="0" stop-color="#fff8e7"/>
+      <stop offset="0.34" stop-color="#ffd9a3"/>
+      <stop offset="0.7" stop-color="#e7875c"/>
+      <stop offset="1" stop-color="#7e3c55"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.55" stop-color="#ffd5a0" stop-opacity="0"/>
+      <stop offset="0.76" stop-color="#ffd5a0" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffd5a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8496ff" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#aab7ff" stop-opacity="0.38"/>
+      <stop offset="0.65" stop-color="#ffc68f" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffc68f" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="t">
+        <feFuncA type="linear" slope="0.85"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="t" mode="overlay"/>
+    </filter>
+    <pattern id="dust" width="164" height="164" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="31" r="1.1" fill="#f8f2e6" opacity="0.65"/>
+      <circle cx="72" cy="12" r="0.8" fill="#f8f2e6" opacity="0.42"/>
+      <circle cx="121" cy="46" r="1.4" fill="#ffe2b5" opacity="0.60"/>
+      <circle cx="146" cy="108" r="0.7" fill="#f8f2e6" opacity="0.4"/>
+      <circle cx="54" cy="88" r="0.9" fill="#cfd8ff" opacity="0.5"/>
+      <circle cx="92" cy="137" r="1.2" fill="#f8f2e6" opacity="0.38"/>
+      <circle cx="31" cy="148" r="0.7" fill="#ffe2b5" opacity="0.5"/>
+      <circle cx="151" cy="21" r="0.6" fill="#f8f2e6" opacity="0.5"/>
+    </pattern>
+    <clipPath id="frame"><rect x="0" y="0" width="900" height="900"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="900" height="900" fill="url(#night)"/>
+    <rect width="900" height="900" fill="url(#horizon)"/>
+
+    <!-- 银河丝带 -->
+    <g transform="rotate(-27 450 450)" filter="url(#soft)" opacity="0.9">
+      <ellipse cx="450" cy="430" rx="620" ry="92" fill="url(#ribbon)"/>
+      <ellipse cx="520" cy="458" rx="490" ry="34" fill="#ffcf9a" opacity="0.2"/>
+      <ellipse cx="320" cy="410" rx="310" ry="46" fill="#8fa0ff" opacity="0.22"/>
+    </g>
+
+    <!-- 星尘 -->
+    <rect width="900" height="900" fill="url(#dust)" opacity="0.95"/>
+    <g fill="#fff7e9">
+      <circle cx="118" cy="168" r="2.3" opacity="0.9"/>
+      <circle cx="246" cy="92" r="1.3" opacity="0.55"/>
+      <circle cx="754" cy="144" r="2" opacity="0.8"/>
+      <circle cx="803" cy="322" r="1.2" opacity="0.5"/>
+      <circle cx="172" cy="378" r="1.5" opacity="0.6"/>
+      <circle cx="328" cy="248" r="1.8" opacity="0.7"/>
+      <circle cx="488" cy="130" r="1.1" opacity="0.55"/>
+      <circle cx="674" cy="522" r="1.5" opacity="0.5"/>
+      <circle cx="92" cy="574" r="1.2" opacity="0.45"/>
+      <circle cx="832" cy="590" r="1.6" opacity="0.5"/>
+    </g>
+    <g stroke="#fff2dc" stroke-linecap="round" opacity="0.8">
+      <path d="M118 168h12M118 168v12" stroke-width="1"/>
+      <path d="M754 144h10M754 144v10" stroke-width="1"/>
+      <path d="M328 248h8M328 248v8" stroke-width="1" opacity="0.7"/>
+    </g>
+
+    <!-- 星体与轨道 -->
+    <circle cx="590" cy="328" r="310" fill="url(#halo)"/>
+    <g transform="rotate(-22 590 328)" fill="none">
+      <ellipse cx="590" cy="328" rx="292" ry="82" stroke="#ffe3bc" stroke-width="1.2" opacity="0.42"/>
+      <ellipse cx="590" cy="328" rx="240" ry="64" stroke="#d4c3ff" stroke-width="0.9" opacity="0.35"/>
+      <ellipse cx="590" cy="328" rx="336" ry="96" stroke="#ffe3bc" stroke-width="0.7" opacity="0.18" stroke-dasharray="2 10"/>
+    </g>
+    <circle cx="590" cy="328" r="126" fill="url(#planet)"/>
+    <circle cx="590" cy="328" r="126" fill="none" stroke="#fff4dc" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- 行星暗部与月牙高光 -->
+    <path d="M590 202a126 126 0 0 0 0 252c-50-29-73-86-61-150 8-42 30-77 61-102z" fill="#5e2d4f" opacity="0.24"/>
+    <circle cx="549" cy="277" r="22" fill="#fff9ec" opacity="0.18" filter="url(#softer)"/>
+    <g transform="rotate(-22 590 328)">
+      <circle cx="858" cy="362" r="7" fill="#ffe6bd"/>
+      <circle cx="337" cy="297" r="4" fill="#d6c6ff" opacity="0.9"/>
+    </g>
+    <circle cx="227" cy="214" r="26" fill="#ffe2b8" opacity="0.9" filter="url(#softer)"/>
+    <circle cx="227" cy="214" r="11" fill="#fff6e8"/>
+
+    <!-- 底部暗角，保证文字可读 -->
+    <rect x="0" y="500" width="900" height="400" fill="url(#night)" opacity="0.64"/>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <rect width="900" height="900" fill="url(#vignette)"/>
+
+    <!-- 内框 -->
+    <rect x="34" y="34" width="832" height="832" fill="none" stroke="#f8ecd5" stroke-opacity="0.25"/>
+    <path d="M34 82V34h48M818 34h48v48M866 818v48h-48M82 866H34v-48" fill="none" stroke="#f8ecd5" stroke-opacity="0.6" stroke-width="1.4"/>
+
+    <!-- 版式 -->
+    <g fill="#f5ecd9">
+      <text x="76" y="104" font-family="'Manrope','Segoe UI',sans-serif" font-size="12" letter-spacing="4.4" opacity="0.78">LYRICSTAGE ORIGINAL</text>
+      <text x="824" y="104" text-anchor="end" font-family="'Manrope','Segoe UI',sans-serif" font-size="12" letter-spacing="3.2" opacity="0.68">NIGHT LOG / 01</text>
+      <line x1="76" y1="124" x2="824" y2="124" stroke="#f5ecd9" stroke-opacity="0.2"/>
+    </g>
+    <g fill="#fbf1de">
+      <text x="74" y="768" font-family="'Noto Serif SC','Songti SC',serif" font-size="104" font-weight="600" letter-spacing="10">星河入梦</text>
+      <text x="80" y="817" font-family="'Manrope','Segoe UI',sans-serif" font-size="14" letter-spacing="5.2" opacity="0.82">STARLIGHT LULLABY</text>
+    </g>
+    <g fill="#f5ecd9">
+      <text x="824" y="786" text-anchor="end" font-family="'Noto Serif SC','Songti SC',serif" font-size="23" letter-spacing="4">林间晚风</text>
+      <text x="824" y="817" text-anchor="end" font-family="'Manrope','Segoe UI',sans-serif" font-size="12" letter-spacing="3.4" opacity="0.66">《夜航手记》</text>
+    </g>
+    <circle cx="795" cy="857" r="8" fill="none" stroke="#f5ecd9" stroke-opacity="0.5"/>
+    <circle cx="795" cy="857" r="2.5" fill="#ffd9a3"/>
+    <rect x="0" y="0" width="900" height="900" filter="url(#grain)" opacity="0.32"/>
+  </g>
+</svg>

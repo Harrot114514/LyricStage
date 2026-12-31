@@ -1,0 +1,296 @@
+/* 纯歌词 · Lyrics Only（v1.2）
+ * 极简舞台：标题 / 歌手 / 当前歌词 / 可选翻译 / 细进度线。
+ * 每个组件按「舞台像素」绝对定位：X = 水平中心，Y = 组件底边（从舞台顶部往下量）。
+ * 舞台默认 2560×1440（与 OBS 浏览器源宽高一致）；OBS 源像素不同时由运行时等比缩放适配。
+ * 没有封面、卡片或装饰性动效。
+ */
+
+.pure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--textColor, #ffffff);
+}
+
+/* 可选底部渐变底衬：默认关闭，打开后也只是淡淡过渡，不做卡片。 */
+.pure__backdrop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--stageHeight, 1440px) * 0.7222);
+  opacity: var(--showBackdrop, 0);
+  background:
+    linear-gradient(
+      to top,
+      rgba(0, 0, 0, calc(var(--backdropOpacity, 55) * 0.009)) 0%,
+      rgba(0, 0, 0, calc(var(--backdropOpacity, 55) * 0.005)) 46%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  transition: opacity 0.28s ease;
+}
+
+:root[data-param-showbackdrop="0"] .pure__backdrop {
+  display: none;
+}
+
+/* ── 自由定位 ─────────────────────────────────────────────────────────── */
+
+/* 每个组件一个定位槽：left = X，top = Y（底边，从舞台顶部量）。
+ * X 的基准跟随「文字对齐」：居中 = 组件中心，左对齐 = 左边缘，右对齐 = 右边缘；
+ * translateY(-100%) 把组件底边对齐 Y，多行歌词/翻译向上生长，不会盖住下方进度线。 */
+.pure__slot {
+  position: absolute;
+  left: var(--slot-x, 50%);
+  top: var(--slot-y, 100%);
+  width: max-content;
+  max-width: calc(var(--stageWidth, 2560px) - 360px);
+  transform: translate(-50%, -100%);
+}
+
+:root[data-param-align="left"] .pure__slot { transform: translate(0, -100%); }
+:root[data-param-align="right"] .pure__slot { transform: translate(-100%, -100%); }
+
+.pure__slot--title {
+  --slot-x: var(--posTitleX, 1280px);
+  --slot-y: var(--posTitleY, 944px);
+}
+
+.pure__slot--artist {
+  --slot-x: var(--posArtistX, 1280px);
+  --slot-y: var(--posArtistY, 988px);
+}
+
+.pure__slot--current {
+  --slot-x: var(--posCurrentX, 1280px);
+  --slot-y: var(--posCurrentY, 1148px);
+}
+
+.pure__slot--translation {
+  --slot-x: var(--posTranslationX, 1280px);
+  --slot-y: var(--posTranslationY, 1232px);
+}
+
+.pure__slot--progress {
+  --slot-x: var(--posProgressX, 1280px);
+  --slot-y: var(--posProgressY, 1280px);
+}
+
+/* 整体位置：所有组件统一叠加的偏移（可在“布局”里填 X / Y，或打开“整体拖动”直接拖）。 */
+.pure__group {
+  position: absolute;
+  inset: 0;
+  transform: translate(var(--offsetX, 0px), var(--offsetY, 0px));
+}
+
+/* ── 标题与歌手 ─────────────────────────────────────────────────────── */
+
+.pure__title {
+  display: block;
+  margin: 0;
+  color: var(--titleColor, #f7f3e8);
+  font-family: var(--titleFont, "LyricStage Serif", "Songti SC", serif);
+  font-size: var(--titleSize, 40px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: balance;
+}
+
+.pure__artist {
+  display: block;
+  margin: 0;
+  color: var(--artistColor, #c9ced8);
+  font-family: "LyricStage Sans", "Microsoft YaHei", sans-serif;
+  font-size: var(--artistSize, 25px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.95;
+}
+
+:root[data-param-showtitle="0"] .pure__title { display: none; }
+:root[data-param-showartist="0"] .pure__artist { display: none; }
+
+.pure__title[data-empty="true"],
+.pure__artist[data-empty="true"] {
+  display: none;
+}
+
+/* ── 当前歌词 ───────────────────────────────────────────────────────── */
+
+.pure__current {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  color: var(--textColor, #ffffff);
+  font-family: var(--fontFamily, "LyricStage Sans", "Microsoft YaHei", sans-serif);
+  font-size: var(--fontSize, 101px);
+  font-weight: var(--fontWeight, 700);
+  line-height: 1.32;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ── 翻译 ───────────────────────────────────────────────────────────── */
+
+.pure__translation {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: var(--translationColor, #e8ebf0);
+  font-family: var(--translationFont, "LyricStage Sans", "Microsoft YaHei", sans-serif);
+  font-size: var(--translationSize, 40px);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.pure__translation[data-empty="true"] {
+  display: none;
+}
+
+:root[data-param-showtranslation="0"] .pure__translation {
+  display: none;
+}
+
+/* 文字对齐：单行标题/歌手不受影响；多行歌词与翻译生效。 */
+.pure__title,
+.pure__artist,
+.pure__current,
+.pure__translation {
+  text-align: var(--align, center);
+}
+
+/* ── 进度线 ─────────────────────────────────────────────────────────── */
+
+.pure__progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pure__bar {
+  display: block;
+  flex: none;
+  width: var(--progressWidth, 610px);
+  max-width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.pure__bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--progressColor, #ffffff);
+  transform-origin: left center;
+  transform: scaleX(var(--ls-progress, 0));
+  opacity: 0.95;
+}
+
+.pure__time {
+  flex: none;
+  color: var(--progressColor, #ffffff);
+  font-family: "LyricStage Sans", "Microsoft YaHei", sans-serif;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.82;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+:root[data-param-showprogress="0"] .pure__progress { display: none; }
+:root[data-param-showtimes="0"] .pure__time { display: none; }
+
+/* ── 文字阴影（直播画面明暗不可控，默认强） ─────────────────────────── */
+
+.pure__title,
+.pure__artist,
+.pure__current,
+.pure__translation {
+  text-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.78),
+    0 4px 20px rgba(0, 0, 0, 0.62),
+    0 0 46px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-param-shadow="soft"] .pure__title,
+:root[data-param-shadow="soft"] .pure__artist,
+:root[data-param-shadow="soft"] .pure__current,
+:root[data-param-shadow="soft"] .pure__translation {
+  text-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.55),
+    0 4px 22px rgba(0, 0, 0, 0.48);
+}
+
+:root[data-param-shadow="none"] .pure__title,
+:root[data-param-shadow="none"] .pure__artist,
+:root[data-param-shadow="none"] .pure__current,
+:root[data-param-shadow="none"] .pure__translation {
+  text-shadow: none;
+}
+
+/* 逐句淡入：只在歌词换行时重放，时长克制。动画作用在内层元素，
+ * 不会影响定位槽上的 translate(-50%, -100%)。 */
+@keyframes pureIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pure__current.ls-enter {
+  animation: pureIn 0.42s cubic-bezier(0.22, 0.72, 0.22, 1) both;
+}
+
+.pure__translation.ls-enter {
+  animation: pureIn 0.48s cubic-bezier(0.22, 0.72, 0.22, 1) both;
+}
+
+:root[data-param-motion="none"] .pure__current.ls-enter,
+:root[data-param-motion="none"] .pure__translation.ls-enter {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pure__current.ls-enter,
+  .pure__translation.ls-enter {
+    animation: none;
+  }
+}
+
+/* 没有音乐、正在加载、未找到歌词时不打扰直播画面；
+ * 纯音乐 / 前奏 / 歌词就绪时正常显示。控制台里有完整状态提示。 */
+:root[data-placeholder="no-track"] .pure__slot,
+:root[data-placeholder="loading"] .pure__slot,
+:root[data-placeholder="missing"] .pure__slot,
+:root[data-placeholder="error"] .pure__slot {
+  visibility: hidden;
+}

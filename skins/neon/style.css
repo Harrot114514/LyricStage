@@ -1,0 +1,1696 @@
+/* ==========================================================================
+   LyricStage · 霓虹脉冲 / NEON PULSE
+   skins/neon — 1920×1080 设计基准（--u 随视口等比缩放），透明画布。
+   运行时契约：docs/SKIN_FORMAT.md；根元素 <html> 携带 data-* 与 CSS 变量。
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.neon,
+.neon *,
+.neon *::before,
+.neon *::after {
+  box-sizing: border-box;
+}
+
+.neon {
+  /* 固定 1920×1080 设计稿：运行时把 #ls-stage 等比缩放，这里 1 设计像素 = 1px */
+  --u: 1px;
+
+  --cyan: var(--accent, #58f4ff);
+  --magenta: var(--accent2, #ff3f8e);
+  --acid: var(--spark, #e9ff4d);
+  --ink: var(--lyricColor, #f5fbff);
+  --glowK: calc(var(--glow, 62) / 100);
+  --atmoK: calc(var(--atmosphere, 58) / 100);
+
+  --lyric-font: "Bricolage Grotesque", "LyricStage Sans", "Noto Sans SC", sans-serif;
+  --mono: "Bricolage Grotesque", "LyricStage Sans", "Noto Sans SC", sans-serif;
+  --sans: "LyricStage Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --serif: "LyricStage Serif", "Noto Serif SC", "Songti SC", serif;
+  --wenkai: "LXGW WenKai", "LyricStage Serif", serif;
+  --light: color-mix(in srgb, var(--ink) 55%, transparent);
+  --faint: color-mix(in srgb, var(--ink) 14%, transparent);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  user-select: none;
+  cursor: default;
+}
+
+/* ---------- 参数：字体风格 ---------- */
+:root[data-param-fontstyle="sans"] .neon {
+  --lyric-font: "LyricStage Sans", "Noto Sans SC", sans-serif;
+}
+:root[data-param-fontstyle="serif"] .neon {
+  --lyric-font: "LyricStage Serif", "Noto Serif SC", serif;
+}
+:root[data-param-fontstyle="wenkai"] .neon {
+  --lyric-font: "LXGW WenKai", "LyricStage Serif", serif;
+}
+
+/* ==========================================================================
+   背景氛围层
+   ========================================================================== */
+.neon__atmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.neon__fx {
+  position: absolute;
+  inset: 0;
+  opacity: var(--atmoK);
+  transition: opacity 0.4s ease;
+}
+
+/* 柔光完全由径向渐变实现（不用大半径 filter: blur，OBS 软件渲染下更省） */
+.neon__glow {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.neon__glow--a {
+  width: calc(var(--u) * 820);
+  height: calc(var(--u) * 820);
+  left: calc(var(--u) * -170);
+  top: calc(var(--u) * -220);
+  background: radial-gradient(circle, color-mix(in srgb, var(--cyan) 58%, transparent) 0%, transparent 68%);
+  animation: neon-breathe 10s ease-in-out infinite;
+}
+
+.neon__glow--b {
+  width: calc(var(--u) * 900);
+  height: calc(var(--u) * 900);
+  right: calc(var(--u) * -260);
+  bottom: calc(var(--u) * -320);
+  background: radial-gradient(circle, color-mix(in srgb, var(--magenta) 54%, transparent) 0%, transparent 68%);
+  animation: neon-breathe 13s ease-in-out -4s infinite;
+}
+
+.neon__glow--c {
+  width: calc(var(--u) * 540);
+  height: calc(var(--u) * 540);
+  right: 16%;
+  top: calc(var(--u) * -250);
+  background: radial-gradient(circle, color-mix(in srgb, var(--acid) 32%, transparent) 0%, transparent 70%);
+  opacity: 0.55;
+  animation: neon-breathe 16s ease-in-out -8s infinite;
+}
+
+/* 墙面细网格 */
+.neon__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--cyan) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--cyan) 9%, transparent) 1px, transparent 1px);
+  background-size: calc(var(--u) * 88) calc(var(--u) * 88);
+  -webkit-mask-image: radial-gradient(78% 72% at 50% 46%, #000 0%, transparent 82%);
+  mask-image: radial-gradient(78% 72% at 50% 46%, #000 0%, transparent 82%);
+}
+
+/* 透视地面网格 */
+.neon__floor {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -7%;
+  height: 44%;
+  transform-origin: 50% 100%;
+  transform: perspective(calc(var(--u) * 620)) rotateX(66deg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--cyan) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(to top, color-mix(in srgb, var(--cyan) 30%, transparent) 1px, transparent 1px);
+  background-size: calc(var(--u) * 102) calc(var(--u) * 102);
+  -webkit-mask-image: linear-gradient(to top, #000 4%, transparent 84%);
+  mask-image: linear-gradient(to top, #000 4%, transparent 84%);
+}
+
+/* 扫描线、扫光与噪点 */
+.neon__scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.055) 0,
+    rgba(255, 255, 255, 0.055) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+}
+
+.neon__sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20%;
+  height: 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--cyan) 12%, transparent) 48%,
+    color-mix(in srgb, var(--cyan) 26%, transparent) 50%,
+    transparent 100%
+  );
+  animation: neon-sweep 9s linear infinite;
+  opacity: 0.7;
+}
+
+.neon__noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+  opacity: 0.32;
+  mix-blend-mode: overlay;
+}
+
+/* 局部暗场：只在内容背后压暗，保证亮色直播画面上仍可读；随「氛围光强度」淡出 */
+.neon__haze {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(50% 68% at 68% 48%, rgba(3, 6, 12, 0.94) 0%, rgba(3, 6, 12, 0.66) 46%, transparent 78%),
+    radial-gradient(46% 62% at 20% 46%, rgba(3, 6, 12, 0.9) 0%, rgba(3, 6, 12, 0.52) 50%, transparent 80%),
+    linear-gradient(to bottom, rgba(3, 6, 12, 0.94) 0%, rgba(3, 6, 12, 0.64) 8%, transparent 21%, transparent 81%, rgba(3, 6, 12, 0.64) 92%, rgba(3, 6, 12, 0.94) 100%);
+}
+
+/* 可选背景压暗（默认 0：完全透明） */
+.neon__scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 115% at 50% 44%, rgba(4, 7, 13, 0.55) 0%, rgba(3, 5, 10, 0.9) 100%);
+  opacity: calc(var(--scrim, 0) / 100);
+  transition: opacity 0.4s ease;
+}
+
+/* 细边登记框 */
+.neon__bounds {
+  position: absolute;
+  inset: calc(var(--u) * 26);
+  z-index: 1;
+  border: 1px solid color-mix(in srgb, var(--cyan) 13%, transparent);
+  pointer-events: none;
+}
+
+.neon__bounds::before,
+.neon__bounds::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 26);
+  border-color: color-mix(in srgb, var(--acid) 58%, transparent);
+  border-style: solid;
+}
+
+.neon__bounds::before {
+  top: calc(var(--u) * -2);
+  left: calc(var(--u) * -2);
+  border-width: calc(var(--u) * 2) 0 0 calc(var(--u) * 2);
+}
+
+.neon__bounds::after {
+  bottom: calc(var(--u) * -2);
+  right: calc(var(--u) * -2);
+  border-width: 0 calc(var(--u) * 2) calc(var(--u) * 2) 0;
+}
+
+.neon__bounds-tag {
+  position: absolute;
+  right: calc(var(--u) * -2);
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 9);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   主布局
+   ========================================================================== */
+.neon__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--u) * 52) calc(var(--u) * 88) calc(var(--u) * 40);
+  transform: translate(calc(var(--offsetX, 0) * var(--u)), calc(var(--offsetY, 0) * var(--u)))
+    scale(calc(var(--scale, 100) / 100));
+  transform-origin: 50% 50%;
+  transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* ---------- 顶栏 ---------- */
+.neon__top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 28);
+  height: calc(var(--u) * 38);
+}
+
+.neon__brand {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  min-width: 0;
+}
+
+.neon__brand-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  border-radius: calc(var(--u) * 9);
+  background: linear-gradient(135deg, var(--cyan), color-mix(in srgb, var(--cyan) 55%, var(--acid)));
+  color: #051018;
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 20);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow:
+    calc(var(--u) * 4) calc(var(--u) * 4) 0 calc(var(--u) * -1) color-mix(in srgb, var(--magenta) 78%, transparent),
+    0 0 calc(var(--u) * 24 * var(--glowK)) color-mix(in srgb, var(--cyan) 50%, transparent);
+}
+
+.neon__brand-name {
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 23);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.neon__brand-name em {
+  font-style: normal;
+  color: var(--cyan);
+  text-shadow: 0 0 calc(var(--u) * 20 * var(--glowK)) color-mix(in srgb, var(--cyan) 62%, transparent);
+}
+
+.neon__brand-cn {
+  margin-left: calc(var(--u) * 6);
+  padding-left: calc(var(--u) * 15);
+  border-left: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font-family: var(--wenkai);
+  font-size: calc(var(--u) * 17);
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  white-space: nowrap;
+}
+
+.neon__top-right {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  min-width: 0;
+}
+
+.neon__source {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  font-size: calc(var(--u) * 13);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+  white-space: nowrap;
+  max-width: calc(var(--u) * 240);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.neon__source-dot {
+  flex: none;
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: var(--acid);
+  box-shadow: 0 0 calc(var(--u) * 10) var(--acid);
+}
+
+.neon__top-sep {
+  width: 1px;
+  height: calc(var(--u) * 12);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.neon__provider {
+  font-size: calc(var(--u) * 12);
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+  white-space: nowrap;
+  max-width: calc(var(--u) * 180);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.neon__provider[data-empty="true"] {
+  display: none;
+}
+
+.neon__top-sep:has(+ .neon__provider[data-empty="true"]) {
+  display: none;
+}
+
+.neon__onair {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 9);
+  margin-left: calc(var(--u) * 6);
+  padding: calc(var(--u) * 7) calc(var(--u) * 14);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 99px;
+  background: color-mix(in srgb, #04070d 46%, transparent);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 11);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  white-space: nowrap;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.neon__onair-on {
+  display: none;
+}
+
+.neon__onair-dot {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  transition: background 0.3s ease;
+}
+
+:root[data-playing="true"] .neon .neon__onair,
+:root[data-status="playing"] .neon .neon__onair {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--magenta) 58%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 26 * var(--glowK)) calc(var(--u) * -6) color-mix(in srgb, var(--magenta) 62%, transparent);
+}
+
+:root[data-playing="true"] .neon .neon__onair-on,
+:root[data-status="playing"] .neon .neon__onair-on {
+  display: inline;
+}
+
+:root[data-playing="true"] .neon .neon__onair-off,
+:root[data-status="playing"] .neon .neon__onair-off {
+  display: none;
+}
+
+:root[data-playing="true"] .neon .neon__onair-dot,
+:root[data-status="playing"] .neon .neon__onair-dot {
+  background: #ff4d6d;
+  box-shadow: 0 0 calc(var(--u) * 14) #ff4d6d;
+  animation: neon-blink 1.8s ease-in-out infinite;
+}
+
+/* ---------- 主区域 ---------- */
+.neon__main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 700) minmax(0, 1fr);
+  column-gap: calc(var(--u) * 66);
+  align-items: center;
+}
+
+/* ---------- 左：封面 / 黑胶 / 曲目信息 ---------- */
+.neon__hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 18);
+  min-width: 0;
+}
+
+.neon__art {
+  position: relative;
+  width: calc(var(--u) * 700);
+  height: calc(var(--u) * 452);
+  flex: none;
+}
+
+.neon__disc {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * 24);
+  left: calc(var(--u) * 296);
+  width: calc(var(--u) * 424);
+  height: calc(var(--u) * 424);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 34%),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      #0b0e14 0,
+      #0b0e14 calc(var(--u) * 2),
+      #171c26 calc(var(--u) * 2),
+      #171c26 calc(var(--u) * 4),
+      #090b10 calc(var(--u) * 4),
+      #090b10 calc(var(--u) * 5),
+      #131822 calc(var(--u) * 5),
+      #131822 calc(var(--u) * 7)
+    ),
+    #0a0c11;
+  box-shadow:
+    0 calc(var(--u) * 26) calc(var(--u) * 60) calc(var(--u) * -18) rgba(0, 0, 0, 0.88),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 0 calc(var(--u) * 46) rgba(0, 0, 0, 0.9),
+    0 0 calc(var(--u) * 54 * var(--glowK)) calc(var(--u) * -14) color-mix(in srgb, var(--cyan) 52%, transparent);
+  will-change: transform;
+  animation: neon-spin 18s linear infinite;
+}
+
+.neon__disc-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.14) 28deg,
+    transparent 58deg,
+    transparent 150deg,
+    rgba(255, 255, 255, 0.08) 176deg,
+    transparent 208deg,
+    transparent 300deg,
+    rgba(255, 255, 255, 0.1) 328deg,
+    transparent 350deg
+  );
+  mix-blend-mode: screen;
+}
+
+.neon__disc-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--u) * 170);
+  height: calc(var(--u) * 170);
+  margin: calc(var(--u) * -85) 0 0 calc(var(--u) * -85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--acid) 94%, #fff) 0%, var(--acid) 42%, color-mix(in srgb, var(--acid) 68%, #171400) 100%);
+  color: #0b0d10;
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 5) rgba(6, 8, 11, 0.86),
+    inset 0 0 0 calc(var(--u) * 6) color-mix(in srgb, var(--acid) 55%, #000),
+    0 0 calc(var(--u) * 30 * var(--glowK)) calc(var(--u) * -6) color-mix(in srgb, var(--acid) 58%, transparent);
+  font-family: var(--mono);
+}
+
+.neon__disc-label b {
+  font-size: calc(var(--u) * 21);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.neon__disc-label small {
+  font-size: calc(var(--u) * 8);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  line-height: 1.4;
+}
+
+.neon__disc-hole {
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border-radius: 50%;
+  background: #090b0e;
+  box-shadow: inset 0 0 0 calc(var(--u) * 2) rgba(255, 255, 255, 0.14);
+}
+
+.neon__cover-wrap {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--u) * 10);
+  left: calc(var(--u) * 2);
+  width: calc(var(--u) * 426);
+  height: calc(var(--u) * 426);
+}
+
+.neon__cover {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: calc(var(--u) * 8);
+  transform: rotate(-2deg);
+  background: #0a0f17;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent),
+    0 0 0 calc(var(--u) * 5) rgba(4, 7, 12, 0.8),
+    0 calc(var(--u) * 34) calc(var(--u) * 70) calc(var(--u) * -22) rgba(0, 0, 0, 0.95),
+    0 0 calc(var(--u) * 58 * var(--glowK)) calc(var(--u) * -12) color-mix(in srgb, var(--cyan) 60%, transparent);
+  transition: box-shadow 0.4s ease;
+}
+
+.neon__cover-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 7);
+  overflow: hidden;
+  background: #0a0f17;
+}
+
+.neon__cover-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.neon__cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: calc(var(--u) * 26) calc(var(--u) * 26) calc(var(--u) * 66);
+  background:
+    radial-gradient(120% 100% at 12% 8%, color-mix(in srgb, var(--cyan) 36%, #0a0f17) 0%, #0a0f17 58%, color-mix(in srgb, var(--magenta) 30%, #0a0f17) 100%);
+}
+
+.neon__cover-fallback-mark {
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 200);
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--ink) 94%, transparent);
+  text-shadow: calc(var(--u) * 7) calc(var(--u) * 7) 0 color-mix(in srgb, var(--magenta) 62%, transparent);
+}
+
+.neon__cover-fallback-text {
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 11);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.9;
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+
+.neon__cover img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.neon__cover img[data-empty="true"] {
+  display: none;
+}
+
+.neon__cover-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--cyan) 44%, transparent) 0%,
+    transparent 38%,
+    color-mix(in srgb, var(--magenta) 38%, transparent) 100%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.neon__cover-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(118deg, transparent 32%, rgba(255, 255, 255, 0.17) 47%, transparent 61%);
+  pointer-events: none;
+}
+
+.neon__bracket {
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--u) * 25);
+  height: calc(var(--u) * 25);
+  border-color: var(--acid);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 calc(var(--u) * 9) color-mix(in srgb, var(--acid) 62%, transparent));
+  pointer-events: none;
+}
+
+.neon__bracket--tl {
+  left: calc(var(--u) * -14);
+  top: calc(var(--u) * -14);
+  border-top-width: calc(var(--u) * 2);
+  border-left-width: calc(var(--u) * 2);
+}
+
+.neon__bracket--tr {
+  right: calc(var(--u) * -18);
+  top: calc(var(--u) * -12);
+  border-top-width: calc(var(--u) * 2);
+  border-right-width: calc(var(--u) * 2);
+}
+
+.neon__bracket--bl {
+  left: calc(var(--u) * -13);
+  bottom: calc(var(--u) * -18);
+  border-bottom-width: calc(var(--u) * 2);
+  border-left-width: calc(var(--u) * 2);
+}
+
+.neon__bracket--br {
+  right: calc(var(--u) * -18);
+  bottom: calc(var(--u) * -18);
+  border-bottom-width: calc(var(--u) * 2);
+  border-right-width: calc(var(--u) * 2);
+}
+
+.neon__chip {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--u) * 16);
+  bottom: calc(var(--u) * 16);
+  padding: calc(var(--u) * 7) calc(var(--u) * 11);
+  border: 1px solid color-mix(in srgb, var(--acid) 46%, transparent);
+  border-radius: calc(var(--u) * 4);
+  background: rgba(5, 9, 15, 0.82);
+  color: var(--acid);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 曲目信息 */
+.neon__meta {
+  padding-left: calc(var(--u) * 4);
+  max-width: calc(var(--u) * 660);
+  min-width: 0;
+}
+
+.neon__meta-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 11);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  line-height: 1;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.neon__meta-eyebrow::before {
+  content: "";
+  width: calc(var(--u) * 26);
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 calc(var(--u) * 10 * var(--glowK)) var(--cyan);
+}
+
+.neon__meta-slash {
+  color: var(--acid);
+  opacity: 0.8;
+}
+
+.neon__title {
+  margin: calc(var(--u) * 13) 0 calc(var(--u) * 9);
+  font-family: var(--sans);
+  font-size: calc(var(--titleSize, 40) * var(--u));
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  text-shadow:
+    0 calc(var(--u) * 2) calc(var(--u) * 18) rgba(0, 0, 0, 0.72),
+    0 0 calc(var(--u) * 30 * var(--glowK)) color-mix(in srgb, var(--cyan) 36%, transparent);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.neon__artist {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 9);
+  margin: 0;
+  font-size: calc(var(--u) * 23);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--cyan) 68%, var(--ink));
+  text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 14) rgba(0, 0, 0, 0.7);
+  min-width: 0;
+}
+
+.neon__artist > [data-lyric="artist"] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.neon__artist-slash {
+  font-family: var(--mono);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--acid);
+  opacity: 0.85;
+}
+
+.neon__album {
+  font-size: calc(var(--u) * 17);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--ink) 48%, transparent);
+  max-width: calc(var(--u) * 280);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 电平表 */
+.neon__meter {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  height: calc(var(--u) * 30);
+  padding-left: calc(var(--u) * 4);
+  min-width: 0;
+}
+
+.neon__meter-label {
+  flex: none;
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 9);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+  white-space: nowrap;
+}
+
+.neon__meter-label--end {
+  color: color-mix(in srgb, var(--acid) 62%, transparent);
+}
+
+.neon__meter-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 4);
+  height: calc(var(--u) * 28);
+}
+
+.neon__meter-bars i {
+  display: block;
+  width: calc(var(--u) * 4);
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(to top, var(--magenta) 0%, var(--cyan) 48%, var(--acid) 100%);
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(var(--h, 0.5) * 0.55));
+  opacity: 0.88;
+  animation: neon-eq 0.92s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -0.11s);
+}
+
+/* ---------- 右：歌词 ---------- */
+.neon__lyrics {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: calc(var(--u) * 42);
+}
+
+.neon__rail {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: calc(var(--u) * 430);
+  width: calc(var(--u) * 22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  pointer-events: none;
+}
+
+.neon__rail-text {
+  writing-mode: vertical-rl;
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 9);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  color: color-mix(in srgb, var(--ink) 36%, transparent);
+  white-space: nowrap;
+}
+
+.neon__rail-line {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--cyan) 58%, transparent) 18%,
+    color-mix(in srgb, var(--cyan) 58%, transparent) 82%,
+    transparent 100%
+  );
+}
+
+.neon__rail-line::before,
+.neon__rail-line::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: calc(var(--u) * 9);
+  height: 1px;
+  background: color-mix(in srgb, var(--cyan) 55%, transparent);
+  transform: translateX(-50%);
+}
+
+.neon__rail-line::before {
+  top: 18%;
+}
+
+.neon__rail-line::after {
+  bottom: 18%;
+}
+
+.neon__rail-thumb {
+  position: absolute;
+  left: 50%;
+  top: calc(8% + var(--ls-progress, 0) * 84%);
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  margin-left: calc(var(--u) * -3.5);
+  margin-top: calc(var(--u) * -3.5);
+  transform: rotate(45deg);
+  background: var(--acid);
+  box-shadow: 0 0 calc(var(--u) * 14 * var(--glowK)) var(--acid);
+}
+
+.neon__rail-index {
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--acid) 70%, transparent);
+}
+
+.neon__lyrics-main {
+  min-width: 0;
+}
+
+.neon__lyric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 18);
+  min-height: calc(var(--u) * 26);
+}
+
+.neon__sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+  white-space: nowrap;
+}
+
+.neon__sync-dot {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 calc(var(--u) * 10) var(--cyan);
+}
+
+.neon__pill-t {
+  display: none;
+}
+
+.neon__pill--ready {
+  display: inline;
+}
+
+:root[data-lyrics-status="loading"] .neon .neon__pill--ready,
+:root[data-lyrics-status="missing"] .neon .neon__pill--ready,
+:root[data-lyrics-status="error"] .neon .neon__pill--ready,
+:root[data-lyrics-status="idle"] .neon .neon__pill--ready,
+:root[data-placeholder="missing"] .neon .neon__pill--ready,
+:root[data-placeholder="error"] .neon .neon__pill--ready,
+:root[data-placeholder="loading"] .neon .neon__pill--ready,
+:root[data-placeholder="idle"] .neon .neon__pill--ready,
+:root[data-placeholder="unsynced"] .neon .neon__pill--ready,
+:root[data-instrumental="true"] .neon .neon__pill--ready,
+:root[data-synced="false"] .neon .neon__pill--ready {
+  display: none;
+}
+
+:root[data-lyrics-status="loading"] .neon .neon__pill--loading,
+:root[data-lyrics-status="missing"] .neon .neon__pill--missing,
+:root[data-lyrics-status="error"] .neon .neon__pill--error,
+:root[data-lyrics-status="idle"] .neon .neon__pill--idle,
+:root[data-placeholder="loading"] .neon .neon__pill--loading,
+:root[data-placeholder="missing"] .neon .neon__pill--missing,
+:root[data-placeholder="error"] .neon .neon__pill--error {
+  display: inline;
+}
+
+/* 纯文本歌词只在 unsynced 时显示；instrumental / 占位态下 data-synced 也是 false，不能据此判断 */
+:root[data-placeholder="unsynced"] .neon .neon__pill--plain {
+  display: inline;
+}
+
+:root[data-instrumental="true"] .neon .neon__pill--inst,
+:root[data-placeholder="instrumental"] .neon .neon__pill--inst {
+  display: inline;
+}
+
+:root[data-placeholder="missing"] .neon .neon__sync-dot,
+:root[data-placeholder="error"] .neon .neon__sync-dot {
+  background: var(--magenta);
+  box-shadow: 0 0 calc(var(--u) * 10) var(--magenta);
+}
+
+:root[data-placeholder="loading"] .neon .neon__sync-dot {
+  animation: neon-blink 1.2s ease-in-out infinite;
+}
+
+.neon__lyric-cn {
+  font-size: calc(var(--u) * 12);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--ink) 46%, transparent);
+  white-space: nowrap;
+}
+
+.neon__lyric-cn i {
+  font-style: normal;
+  color: var(--acid);
+  opacity: 0.7;
+  margin: 0 calc(var(--u) * 2);
+}
+
+.neon__current-wrap {
+  min-width: 0;
+}
+
+.neon__current {
+  margin: calc(var(--u) * 28) 0 0;
+  font-family: var(--lyric-font);
+  font-size: calc(var(--lyricSize, 100) * var(--u));
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(
+    176deg,
+    #ffffff 4%,
+    color-mix(in srgb, var(--ink) 94%, var(--cyan)) 48%,
+    color-mix(in srgb, var(--ink) 82%, var(--cyan)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter:
+    drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 20) rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 calc(var(--u) * 26 * var(--glowK)) color-mix(in srgb, var(--cyan) 52%, transparent))
+    drop-shadow(0 0 calc(var(--u) * 70 * var(--glowK)) color-mix(in srgb, var(--cyan) 26%, transparent));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-wrap: balance;
+  min-height: calc(var(--lyricSize, 100) * var(--u) * 1.13);
+}
+
+.neon__current[data-multiline="true"] {
+  white-space: pre-line;
+}
+
+.neon__current-rule {
+  display: block;
+  width: calc(var(--ls-line-progress, 0) * 100%);
+  height: calc(var(--u) * 3);
+  margin-top: calc(var(--u) * 18);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--acid) 0%, var(--cyan) 62%, var(--magenta) 100%);
+  box-shadow: 0 0 calc(var(--u) * 16 * var(--glowK)) color-mix(in srgb, var(--cyan) 60%, transparent);
+  transition: width 0.16s linear;
+}
+
+.neon__translation-row {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 14);
+  margin-top: calc(var(--u) * 24);
+  min-width: 0;
+}
+
+.neon__translation-mark {
+  flex: none;
+  font-family: var(--mono);
+  font-size: calc(var(--translationSize, 28) * 0.62 * var(--u));
+  font-weight: 800;
+  line-height: 2.05;
+  letter-spacing: 0.06em;
+  color: var(--acid);
+  text-shadow: 0 0 calc(var(--u) * 12 * var(--glowK)) color-mix(in srgb, var(--acid) 50%, transparent);
+}
+
+.neon__translation {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--serif);
+  font-size: calc(var(--translationSize, 28) * var(--u));
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--cyan) 36%, var(--ink));
+  text-shadow:
+    0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, 0.9),
+    0 calc(var(--u) * 2) calc(var(--u) * 14) rgba(0, 0, 0, 0.72);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.neon__translation[data-multiline="true"] {
+  white-space: pre-line;
+}
+
+.neon__next-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 15);
+  margin-top: calc(var(--u) * 26);
+  padding-top: calc(var(--u) * 20);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  min-width: 0;
+}
+
+.neon__next-label {
+  flex: none;
+  padding: calc(var(--u) * 5) calc(var(--u) * 9);
+  border: 1px solid color-mix(in srgb, var(--acid) 40%, transparent);
+  border-radius: calc(var(--u) * 3);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 9);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  color: var(--acid);
+  white-space: nowrap;
+}
+
+/* 小字在亮色直播画面上也保持可辨：暗色投影兜底 */
+.neon__brand-name,
+.neon__brand-cn,
+.neon__source,
+.neon__provider,
+.neon__sync-pill,
+.neon__lyric-cn,
+.neon__foot-label,
+.neon__clock,
+.neon__meta-eyebrow,
+.neon__meter-label,
+.neon__next-label,
+.neon__translation-mark,
+.neon__idle-kicker,
+.neon__idle-hint,
+.neon__rail-text,
+.neon__bounds-tag,
+.neon__chip {
+  text-shadow:
+    0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, 0.9),
+    0 0 calc(var(--u) * 12) rgba(0, 0, 0, 0.6);
+}
+
+.neon__next {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--ink) 56%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, 0.85),
+    0 calc(var(--u) * 2) calc(var(--u) * 12) rgba(0, 0, 0, 0.65);
+}
+
+/* 行切换入场（运行时给绑定元素加 .ls-enter） */
+.neon [data-lyric="current"].ls-enter {
+  animation: neon-line-in 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.neon [data-lyric="translation"].ls-enter,
+.neon [data-lyric="next"].ls-enter {
+  animation: neon-sub-in 0.42s ease both;
+}
+
+/* ---------- 待机态（无曲目） ---------- */
+.neon__idle {
+  display: none;
+  max-width: calc(var(--u) * 880);
+}
+
+:root[data-placeholder="no-track"] .neon .neon__lyrics-main,
+:root[data-placeholder="no-track"] .neon .neon__foot {
+  display: none;
+}
+
+:root[data-placeholder="no-track"] .neon .neon__idle {
+  display: block;
+}
+
+:root[data-placeholder="no-track"] .neon .neon__meta {
+  display: none;
+}
+
+.neon__idle-kicker {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  margin: 0 0 calc(var(--u) * 26);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 11);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--cyan);
+}
+
+.neon__idle-kicker i {
+  width: calc(var(--u) * 30);
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 calc(var(--u) * 10) var(--cyan);
+}
+
+.neon__idle-title {
+  margin: 0 0 calc(var(--u) * 28);
+  font-family: var(--sans);
+  font-size: calc(var(--u) * 86);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-shadow:
+    0 calc(var(--u) * 4) calc(var(--u) * 24) rgba(0, 0, 0, 0.7),
+    0 0 calc(var(--u) * 46 * var(--glowK)) color-mix(in srgb, var(--cyan) 30%, transparent);
+}
+
+.neon__idle-title em {
+  font-style: normal;
+  color: transparent;
+  background-image: linear-gradient(94deg, var(--cyan) 0%, var(--acid) 58%, var(--magenta) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 calc(var(--u) * 26 * var(--glowK)) color-mix(in srgb, var(--cyan) 45%, transparent));
+}
+
+.neon__idle-hint {
+  margin: 0;
+  font-size: calc(var(--u) * 20);
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--ink) 52%, transparent);
+  text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 10) rgba(0, 0, 0, 0.6);
+}
+
+/* 无歌词 / 加载 / 纯音乐等状态下的字体微调 */
+:root[data-placeholder="prelude"] .neon .neon__current,
+:root[data-placeholder="idle"] .neon .neon__current,
+:root[data-placeholder="missing"] .neon .neon__current,
+:root[data-placeholder="error"] .neon .neon__current {
+  font-size: calc(var(--lyricSize, 100) * var(--u) * 0.82);
+  min-height: 0;
+}
+
+:root[data-placeholder="instrumental"] .neon .neon__current {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: calc(var(--lyricSize, 100) * var(--u) * 0.62);
+  -webkit-line-clamp: 1;
+  min-height: 0;
+  letter-spacing: 0.04em;
+}
+
+:root[data-placeholder="unsynced"] .neon .neon__current {
+  font-size: calc(var(--lyricSize, 100) * var(--u) * 0.44);
+  line-height: 1.62;
+  -webkit-line-clamp: 6;
+  min-height: 0;
+  letter-spacing: 0.01em;
+}
+
+:root[data-placeholder="unsynced"] .neon .neon__current-rule {
+  display: none;
+}
+
+:root[data-placeholder="unsynced"] .neon .neon__translation {
+  -webkit-line-clamp: 4;
+}
+
+:root[data-placeholder="unsynced"] .neon .neon__next-row {
+  display: none;
+}
+
+/* ---------- 底栏进度 ---------- */
+.neon__foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 20);
+  height: calc(var(--u) * 40);
+  margin-top: calc(var(--u) * 6);
+  min-width: 0;
+}
+
+.neon__foot-label {
+  flex: none;
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 9);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+  white-space: nowrap;
+}
+
+.neon__bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: calc(var(--u) * 20);
+  min-width: 0;
+}
+
+.neon__bar-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(var(--u) * 10);
+  transform: translateY(-50%);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--ink) 24%, transparent) 1px, transparent 1px);
+  background-size: calc(100% / 24) 100%;
+  background-repeat: repeat-x;
+  opacity: 0.7;
+}
+
+.neon__bar-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(var(--u) * 2);
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 17%, transparent);
+}
+
+.neon__bar-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: calc(var(--u) * 3);
+  width: calc(var(--ls-progress, 0) * 100%);
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--cyan) 0%, var(--acid) 68%, var(--magenta) 100%);
+  box-shadow: 0 0 calc(var(--u) * 16 * var(--glowK)) color-mix(in srgb, var(--cyan) 62%, transparent);
+}
+
+.neon__bar-knob {
+  position: absolute;
+  left: calc(var(--ls-progress, 0) * 100%);
+  top: 50%;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--acid);
+  box-shadow:
+    0 0 calc(var(--u) * 16 * var(--glowK)) var(--acid),
+    0 0 0 calc(var(--u) * 3) rgba(4, 7, 12, 0.86);
+  transition: left 0.16s linear;
+}
+
+.neon__clock {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 7);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  white-space: nowrap;
+}
+
+.neon__clock i {
+  font-style: normal;
+  color: var(--acid);
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   参数：显示 / 布局
+   ========================================================================== */
+:root[data-param-showheader="0"] .neon .neon__top {
+  display: none;
+}
+
+:root[data-param-showmeta="0"] .neon .neon__meta {
+  display: none;
+}
+
+:root[data-param-showtranslation="0"] .neon .neon__translation-row,
+:root[data-has-translation="false"] .neon .neon__translation-row {
+  display: none;
+}
+
+:root[data-param-shownext="0"] .neon .neon__next-row,
+:root[data-has-next="false"] .neon .neon__next-row {
+  display: none;
+}
+
+:root[data-param-showeq="0"] .neon .neon__meter {
+  display: none;
+}
+
+:root[data-param-showgrid="0"] .neon .neon__grid,
+:root[data-param-showgrid="0"] .neon .neon__floor {
+  display: none;
+}
+
+:root[data-param-showscanlines="0"] .neon .neon__scan,
+:root[data-param-showscanlines="0"] .neon .neon__sweep,
+:root[data-param-showscanlines="0"] .neon .neon__noise {
+  display: none;
+}
+
+:root[data-has-source="false"] .neon .neon__source,
+:root[data-has-provider="false"] .neon .neon__provider,
+:root[data-has-source="false"] .neon .neon__top-sep,
+:root[data-has-provider="false"] .neon .neon__top-sep {
+  display: none;
+}
+
+/* 关闭封面：歌词占满舞台 */
+:root[data-param-showcover="0"] .neon .neon__hero {
+  display: none;
+}
+
+:root[data-param-showcover="0"] .neon .neon__main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-param-showcover="0"] .neon .neon__lyrics {
+  width: 100%;
+  max-width: calc(var(--u) * 1420);
+  margin: 0 auto;
+}
+
+/* 对齐 */
+:root[data-param-align="center"] .neon .neon__lyrics {
+  padding-left: 0;
+}
+
+:root[data-param-align="center"] .neon .neon__rail {
+  display: none;
+}
+
+:root[data-param-align="center"] .neon .neon__lyrics-main {
+  text-align: center;
+}
+
+:root[data-param-align="center"] .neon .neon__lyric-head {
+  justify-content: center;
+  gap: calc(var(--u) * 22);
+}
+
+:root[data-param-align="center"] .neon .neon__translation-row {
+  justify-content: center;
+}
+
+:root[data-param-align="center"] .neon .neon__next-row {
+  justify-content: center;
+  border-top-color: transparent;
+}
+
+:root[data-param-align="center"] .neon .neon__next {
+  flex: 0 1 auto;
+  text-align: center;
+}
+
+:root[data-param-align="center"] .neon .neon__current-rule,
+:root[data-param-align="center"] .neon .neon__idle {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+:root[data-param-align="center"] .neon .neon__idle-kicker {
+  justify-content: center;
+}
+
+:root[data-param-align="right"] .neon .neon__lyrics {
+  padding-left: 0;
+  padding-right: calc(var(--u) * 42);
+}
+
+:root[data-param-align="right"] .neon .neon__rail {
+  left: auto;
+  right: 0;
+}
+
+:root[data-param-align="right"] .neon .neon__lyrics-main {
+  text-align: right;
+}
+
+:root[data-param-align="right"] .neon .neon__lyric-head {
+  flex-direction: row-reverse;
+}
+
+:root[data-param-align="right"] .neon .neon__translation-row {
+  flex-direction: row-reverse;
+}
+
+:root[data-param-align="right"] .neon .neon__next-row {
+  flex-direction: row-reverse;
+}
+
+:root[data-param-align="right"] .neon .neon__next {
+  flex: 0 1 auto;
+  text-align: right;
+}
+
+:root[data-param-align="right"] .neon .neon__current-rule {
+  margin-left: auto;
+}
+
+:root[data-param-align="right"] .neon .neon__idle {
+  margin-left: auto;
+  text-align: right;
+}
+
+:root[data-param-align="right"] .neon .neon__idle-kicker {
+  flex-direction: row-reverse;
+}
+
+/* ==========================================================================
+   动效
+   ========================================================================== */
+@keyframes neon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes neon-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes neon-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes neon-eq {
+  from {
+    transform: scaleY(calc(var(--h, 0.5) * 0.22));
+  }
+  to {
+    transform: scaleY(var(--h, 0.5));
+  }
+}
+
+@keyframes neon-floor {
+  to {
+    background-position: 0 calc(var(--u) * 102), 0 calc(var(--u) * 102);
+  }
+}
+
+@keyframes neon-sweep {
+  0% {
+    transform: translateY(-260px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  82% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(1320px);
+    opacity: 0;
+  }
+}
+
+@keyframes neon-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 22));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes neon-sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 10));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 暂停 / 停止：黑胶与电平停住，氛围光保留 */
+:root[data-playing="false"] .neon .neon__disc,
+:root[data-status="paused"] .neon .neon__disc,
+:root[data-status="stopped"] .neon .neon__disc,
+:root[data-playing="false"] .neon .neon__onair-dot,
+:root[data-status="paused"] .neon .neon__onair-dot,
+:root[data-status="stopped"] .neon .neon__onair-dot {
+  animation-play-state: paused;
+}
+
+:root[data-playing="false"] .neon .neon__meter-bars i,
+:root[data-status="paused"] .neon .neon__meter-bars i,
+:root[data-status="stopped"] .neon .neon__meter-bars i {
+  animation-play-state: paused;
+  opacity: 0.45;
+}
+
+:root[data-param-spin="0"] .neon .neon__disc {
+  animation: none;
+}
+
+:root[data-param-motion="0"] .neon *,
+:root[data-param-motion="0"] .neon *::before,
+:root[data-param-motion="0"] .neon *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon *,
+  .neon *::before,
+  .neon *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

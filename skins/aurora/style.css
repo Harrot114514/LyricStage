@@ -1,0 +1,957 @@
+/* ==========================================================================
+   极光夜航 · Aurora Night Flight
+   LyricStage 皮肤 · 设计基准 1920 × 1080（运行时统一缩放 #ls-stage）
+   运行时会写入 :root 的 --<参数 key> 与 data-param-<小写 key>。
+   本文件所有尺寸均为设计稿 px，不依赖 vw/vh。
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+}
+
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--textColor, #f6f2e9);
+  font-family: "LyricStage Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.aurora *,
+.aurora *::before,
+.aurora *::after {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   1. 极光氛围（位于卡片背后）
+   -------------------------------------------------------------------------- */
+.aurora__ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+:root[data-param-showglow="0"] .aurora__ambient {
+  opacity: 0;
+}
+
+/* 极光色团：用多层径向渐变本身做柔和过渡，不使用巨大的 filter: blur（
+   在 OBS / 无 GPU 环境下，大面积 blur + 逐帧动画会显著拖慢帧率）。 */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.blob--1 {
+  left: 20px;
+  bottom: 20px;
+  width: 1040px;
+  height: 520px;
+  background: radial-gradient(closest-side, var(--accent, #7fe6d2) 0%, transparent 74%);
+  opacity: 0.3;
+  animation: auroraDriftA 26s ease-in-out infinite alternate;
+}
+
+.blob--2 {
+  right: -20px;
+  bottom: 100px;
+  width: 980px;
+  height: 500px;
+  background: radial-gradient(closest-side, var(--accentWarm, #f0cf9a) 0%, transparent 74%);
+  opacity: 0.23;
+  animation: auroraDriftB 33s ease-in-out infinite alternate;
+}
+
+.blob--3 {
+  left: 430px;
+  bottom: -110px;
+  width: 920px;
+  height: 460px;
+  background: radial-gradient(closest-side, var(--accent, #7fe6d2) 0%, transparent 74%);
+  opacity: 0.16;
+  animation: auroraDriftC 22s ease-in-out infinite alternate;
+}
+
+.aurora__stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image:
+    radial-gradient(circle at 12% 58%, var(--accentWarm, #f0cf9a) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 21% 44%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 46% 36%, rgba(255, 255, 255, 0.82) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 59% 50%, var(--accentWarm, #f0cf9a) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 82% 47%, var(--accentWarm, #f0cf9a) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 90% 60%, rgba(255, 255, 255, 0.72) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 54% 27%, rgba(255, 255, 255, 0.55) 0 1px, transparent 2px);
+  animation: starsTwinkle 7s ease-in-out infinite alternate;
+}
+
+/* --------------------------------------------------------------------------
+   2. 玻璃卡片
+   -------------------------------------------------------------------------- */
+.card {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  z-index: 1;
+  width: var(--cardWidth, 1728px);
+  max-width: 1860px;
+  transform: translateX(calc(-50% + var(--offsetX, 0px))) translateY(var(--offsetY, 0px));
+  border-radius: var(--radius, 30px);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--textColor, #f6f2e9);
+  /* 注意：不使用 backdrop-filter。OBS 浏览器源是透明画布，backdrop-filter 模糊不到
+     直播画面；且与背后的逐帧极光叠加时会带来很高的合成开销。玻璃质感改由
+     半透明底色 + 内部柔光 + 颗粒 + 描边高光实现，性能稳定且 OBS 里效果一致。 */
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.55),
+    0 8px 28px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.card__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 26%, rgba(255, 255, 255, 0) 48%),
+    var(--glassColor, #070c16);
+  opacity: var(--glassOpacity, 0.68);
+  pointer-events: none;
+}
+
+.card__inner-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* glassBlur 参数 → 柔光的扩散范围（纯径向渐变实现；不用 filter: blur，
+     因为进度条每帧更新会让卡片重绘，大面积模糊滤镜会拖垮帧率）。 */
+  background:
+    radial-gradient(calc(520px + var(--glassBlur, 24px) * 16) calc(220px + var(--glassBlur, 24px) * 9) at 6% -8%, var(--accent, #7fe6d2) 0%, transparent 64%),
+    radial-gradient(calc(460px + var(--glassBlur, 24px) * 14) calc(220px + var(--glassBlur, 24px) * 9) at 98% -6%, var(--accentWarm, #f0cf9a) 0%, transparent 62%);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.card__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E");
+  background-size: 144px 144px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+:root[data-param-showgrain="0"] .card__grain {
+  display: none;
+}
+
+.card__edge {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 0 60px rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+}
+
+.card__edge::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+}
+
+/* --------------------------------------------------------------------------
+   3. 卡片主体：封面 / 黑胶 / 曲目信息 + 歌词列
+   -------------------------------------------------------------------------- */
+.card__body {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+  padding: 40px 52px 4px;
+}
+
+.cover-col {
+  min-width: 0;
+}
+
+.art-cluster {
+  position: relative;
+  width: 336px;
+  height: 212px;
+  margin-bottom: 20px;
+}
+
+.vinyl {
+  position: absolute;
+  left: 124px;
+  top: 12px;
+  z-index: 1;
+  width: 188px;
+  height: 188px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at 50% 50%, #080a0f 0px, #080a0f 2px, #1a1f29 2.8px, #0a0c11 3.8px);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 0 34px rgba(0, 0, 0, 0.6);
+  animation: vinylSpin 20s linear infinite;
+  will-change: transform;
+}
+
+.vinyl__label {
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, var(--accentWarm, #f0cf9a) 0%, #b4814d 46%, #4a3320 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 16px rgba(0, 0, 0, 0.35);
+}
+
+.vinyl__label::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #07090d;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+/* 高光不随唱片旋转，看起来像固定光源打在旋转的黑胶上 */
+.vinyl__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 205deg,
+      transparent 0deg,
+      rgba(255, 255, 255, 0.18) 26deg,
+      transparent 64deg,
+      rgba(255, 255, 255, 0.05) 150deg,
+      transparent 200deg,
+      rgba(255, 255, 255, 0.12) 292deg,
+      transparent 334deg);
+  animation: vinylSpin 20s linear infinite reverse;
+}
+
+:root[data-playing="false"] .vinyl,
+:root[data-playing="false"] .vinyl__sheen {
+  animation-play-state: paused;
+}
+
+.art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 212px;
+  height: 212px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0c1320;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.13),
+    0 0 0 7px rgba(255, 255, 255, 0.035);
+}
+
+.art__img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+:root[data-has-art="false"] .art__img {
+  opacity: 0;
+}
+
+.art__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background:
+    radial-gradient(120% 110% at 18% 12%, rgba(127, 230, 210, 0.38) 0%, transparent 56%),
+    radial-gradient(120% 110% at 88% 96%, rgba(240, 207, 154, 0.38) 0%, transparent 58%),
+    linear-gradient(150deg, #0b1a26 0%, #0a0d17 58%, #141223 100%);
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+:root[data-has-art="true"] .art__fallback {
+  opacity: 0;
+}
+
+.art__monogram {
+  font-family: "LyricStage Serif", "Noto Serif SC", serif;
+  font-size: 52px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: rgba(246, 242, 233, 0.92);
+  text-shadow: 0 0 30px rgba(127, 230, 210, 0.25);
+}
+
+.art__fallback-sub {
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  color: rgba(246, 242, 233, 0.48);
+}
+
+.art::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 44%;
+  background: linear-gradient(180deg, transparent, rgba(3, 6, 11, 0.66));
+  pointer-events: none;
+}
+
+.art__caption {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  z-index: 2;
+  padding: 4px 9px 4px 8px;
+  border-radius: 999px;
+  background: rgba(4, 8, 14, 0.5);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.art__caption::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent, #7fe6d2);
+  box-shadow: 0 0 8px var(--accent, #7fe6d2);
+  vertical-align: 1px;
+}
+
+:root[data-placeholder="no-track"] .art__caption::before {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.art__star {
+  position: absolute;
+  left: 187px;
+  top: -12px;
+  z-index: 3;
+  font-family: "LyricStage Serif", "Noto Serif SC", serif;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--accentWarm, #f0cf9a);
+  text-shadow: 0 0 20px rgba(240, 207, 154, 0.55);
+  transform: rotate(12deg);
+  animation: starTwinkle 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.track {
+  min-width: 0;
+}
+
+.track__title {
+  font-family: "LyricStage Serif", "Noto Serif SC", serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  color: var(--textColor, #f6f2e9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track__sub {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  min-width: 0;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  color: var(--mutedColor, #a7b1bf);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.track__sub > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track__sub [data-empty="true"] {
+  display: none;
+}
+
+.track__sep {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accentWarm, #f0cf9a);
+  opacity: 0.7;
+}
+
+:root[data-has-album="false"] .track__sep {
+  display: none;
+}
+
+:root[data-placeholder="no-track"] .track__sub {
+  display: none;
+}
+
+:root[data-placeholder="no-track"] .art__caption {
+  display: none;
+}
+
+:root[data-placeholder="no-track"] .track__title {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* --------------------------------------------------------------------------
+   4. 歌词列
+   -------------------------------------------------------------------------- */
+.lyrics-col {
+  position: relative;
+  min-width: 0;
+  text-align: var(--align, left);
+}
+
+.lyrics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  white-space: nowrap;
+  color: var(--accentWarm, #f0cf9a);
+}
+
+.eyebrow__pulse {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent, #7fe6d2);
+  box-shadow: 0 0 10px var(--accent, #7fe6d2);
+  animation: pulseDot 2.8s ease-out infinite;
+}
+
+:root[data-playing="false"] .eyebrow__pulse {
+  animation-play-state: paused;
+  opacity: 0.5;
+}
+
+.eyebrow__line {
+  flex: none;
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accentWarm, #f0cf9a), transparent);
+  opacity: 0.6;
+}
+
+.ph-label {
+  display: inline-block;
+}
+
+.ph-label > span {
+  display: none;
+}
+
+.ph-label > [data-ph="live"] {
+  display: inline;
+}
+
+:root[data-placeholder=""] .ph-label > [data-ph="live"],
+:root[data-placeholder="no-track"] .ph-label > [data-ph="no-track"],
+:root[data-placeholder="idle"] .ph-label > [data-ph="idle"],
+:root[data-placeholder="loading"] .ph-label > [data-ph="loading"],
+:root[data-placeholder="missing"] .ph-label > [data-ph="missing"],
+:root[data-placeholder="error"] .ph-label > [data-ph="error"],
+:root[data-placeholder="instrumental"] .ph-label > [data-ph="instrumental"],
+:root[data-placeholder="prelude"] .ph-label > [data-ph="prelude"],
+:root[data-placeholder="unsynced"] .ph-label > [data-ph="unsynced"] {
+  display: inline;
+}
+
+:root[data-placeholder="no-track"] .ph-label > [data-ph="live"],
+:root[data-placeholder="idle"] .ph-label > [data-ph="live"],
+:root[data-placeholder="loading"] .ph-label > [data-ph="live"],
+:root[data-placeholder="missing"] .ph-label > [data-ph="live"],
+:root[data-placeholder="error"] .ph-label > [data-ph="live"],
+:root[data-placeholder="instrumental"] .ph-label > [data-ph="live"],
+:root[data-placeholder="prelude"] .ph-label > [data-ph="live"],
+:root[data-placeholder="unsynced"] .ph-label > [data-ph="live"] {
+  display: none;
+}
+
+.source-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 430px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--mutedColor, #a7b1bf);
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.source-tags > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-tags > [data-empty="true"] {
+  display: none;
+}
+
+.source-tags__sep {
+  flex: none;
+}
+
+:root[data-has-source="false"] .source-tags__sep,
+:root[data-has-provider="false"] .source-tags__sep {
+  display: none;
+}
+
+:root[data-has-source="false"][data-has-provider="false"] .source-tags,
+:root[data-param-showsource="0"] .source-tags {
+  display: none;
+}
+
+/* 大标题歌词 */
+.current {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-height: calc(var(--lyricsSize, 74px) * var(--fit, 1) * 1.28 * 2 + 8px);
+  padding: 2px 0 4px;
+  font-family: var(--lyricsFont, "LyricStage Serif", "Noto Serif SC", serif);
+  font-size: calc(var(--lyricsSize, 74px) * var(--fit, 1));
+  font-weight: var(--lyricsWeight, 560);
+  letter-spacing: var(--lyricsTracking, 0.02em);
+  line-height: 1.28;
+  color: var(--textColor, #f6f2e9);
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.42);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+:root[data-placeholder="no-track"] .current {
+  font-size: calc(var(--lyricsSize, 74px) * 0.82);
+  letter-spacing: 0.1em;
+}
+
+:root[data-placeholder="idle"] .current,
+:root[data-placeholder="prelude"] .current {
+  color: var(--accentWarm, #f0cf9a);
+  text-shadow:
+    0 0 36px rgba(240, 207, 154, 0.38),
+    0 2px 22px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-placeholder="loading"] .current,
+:root[data-placeholder="missing"] .current,
+:root[data-placeholder="error"] .current {
+  font-size: calc(var(--lyricsSize, 74px) * 0.62);
+  font-weight: 420;
+  letter-spacing: 0.06em;
+  color: var(--mutedColor, #a7b1bf);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-placeholder="instrumental"] .current {
+  font-size: calc(var(--lyricsSize, 74px) * 0.7);
+  font-weight: 460;
+  letter-spacing: 0.08em;
+}
+
+/* 纯文本（无时间轴）歌词：多行小字，最多 4 行 */
+:root[data-placeholder="unsynced"] .current {
+  font-size: calc(var(--lyricsSize, 74px) * 0.46);
+  font-weight: 450;
+  letter-spacing: 0.04em;
+  line-height: 1.68;
+  white-space: pre-line;
+  -webkit-line-clamp: 4;
+  max-height: calc(var(--lyricsSize, 74px) * 0.46 * 1.68 * 4 + 12px);
+}
+
+/* 翻译 */
+.translation-row {
+  position: relative;
+  margin-top: 14px;
+  padding-left: 26px;
+  font-size: var(--translationSize, 23px);
+}
+
+.translation-row::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  font-family: "LyricStage Serif", "Noto Serif SC", serif;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--accentWarm, #f0cf9a);
+  opacity: 0.85;
+}
+
+.translation {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-family: "LyricStage Serif", "Noto Serif SC", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--translationSize, 23px);
+  line-height: 1.55;
+  letter-spacing: 0.025em;
+  color: var(--mutedColor, #a7b1bf);
+  overflow-wrap: anywhere;
+}
+
+:root[data-has-translation="false"] .translation-row,
+:root[data-param-showtranslation="0"] .translation-row {
+  display: none;
+}
+
+:root[data-param-align="center"] .translation-row,
+:root[data-param-align="right"] .translation-row {
+  padding-left: 0;
+}
+
+:root[data-param-align="center"] .translation-row::before,
+:root[data-param-align="right"] .translation-row::before {
+  display: none;
+}
+
+/* 当前句内的细进度线：长度 = --ls-line-progress */
+.line-meter {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  margin-top: 15px;
+  background: rgba(255, 255, 255, 0.075);
+  overflow: hidden;
+}
+
+.line-meter__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--ls-line-progress, 0));
+  background: linear-gradient(90deg, var(--accentWarm, #f0cf9a), var(--accent, #7fe6d2));
+  opacity: 0.78;
+}
+
+:root[data-has-lyrics="false"] .line-meter {
+  visibility: hidden;
+}
+
+/* 下一句 */
+.next-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 18px;
+  font-family: "LyricStage Serif", "Noto Serif SC", serif;
+  font-size: var(--nextSize, 23px);
+  line-height: 1.5;
+  color: var(--mutedColor, #a7b1bf);
+  opacity: 0.9;
+}
+
+.next-label {
+  flex: none;
+  font-family: "LyricStage Sans", "Noto Sans SC", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--accentWarm, #f0cf9a);
+  opacity: 0.9;
+}
+
+.next-rule {
+  flex: none;
+  align-self: center;
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accentWarm, #f0cf9a), transparent);
+  opacity: 0.55;
+}
+
+.next-text {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:root[data-param-align="center"] .next-row {
+  justify-content: center;
+}
+
+:root[data-param-align="right"] .next-row {
+  justify-content: flex-end;
+}
+
+:root[data-has-next="false"] .next-row,
+:root[data-param-shownext="0"] .next-row {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. 底部进度条
+   -------------------------------------------------------------------------- */
+.card__foot {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 52px 30px;
+}
+
+.time,
+.duration {
+  flex: none;
+  min-width: 38px;
+  font-family: "LyricStage Sans", "Noto Sans SC", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mutedColor, #a7b1bf);
+  opacity: 0.9;
+}
+
+.duration {
+  text-align: right;
+}
+
+.card__foot [data-empty="true"] {
+  visibility: hidden;
+}
+
+.progress {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.progress__track {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+}
+
+.progress__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(var(--ls-progress, 0));
+  background: linear-gradient(90deg, var(--accentWarm, #f0cf9a) 0%, var(--accent, #7fe6d2) 100%);
+}
+
+.progress__knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ls-progress, 0) * 100%);
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--accent, #7fe6d2);
+  box-shadow:
+    0 0 10px var(--accent, #7fe6d2),
+    0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+:root[data-has-track="false"] .progress__knob {
+  opacity: 0;
+}
+
+:root[data-param-showprogress="0"] .card__foot {
+  display: none;
+}
+
+:root[data-param-showprogress="0"] .card__body {
+  padding-bottom: 40px;
+}
+
+/* 显隐参数：封面 / 黑胶 */
+:root[data-param-showart="0"] .cover-col {
+  display: none;
+}
+
+:root[data-param-showart="0"] .card__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-param-showvinyl="0"] .vinyl {
+  display: none;
+}
+
+:root[data-param-showvinyl="0"] .art-cluster {
+  width: 212px;
+}
+
+:root[data-param-showvinyl="0"]:not([data-param-showart="0"]) .card__body {
+  grid-template-columns: 212px minmax(0, 1fr);
+}
+
+/* --------------------------------------------------------------------------
+   6. 动效
+   -------------------------------------------------------------------------- */
+@keyframes auroraDriftA {
+  0% { transform: translate3d(-3%, 2%, 0) scale(1); }
+  100% { transform: translate3d(4%, -5%, 0) scale(1.1); }
+}
+
+@keyframes auroraDriftB {
+  0% { transform: translate3d(3%, -2%, 0) scale(1.05); }
+  100% { transform: translate3d(-4%, 4%, 0) scale(1); }
+}
+
+@keyframes auroraDriftC {
+  0% { transform: translate3d(0, 2%, 0) scale(1); }
+  100% { transform: translate3d(3%, -4%, 0) scale(1.12); }
+}
+
+@keyframes starsTwinkle {
+  0% { opacity: 0.22; }
+  100% { opacity: 0.55; }
+}
+
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes starTwinkle {
+  0% { opacity: 0.5; transform: rotate(12deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(12deg) scale(1.08); }
+}
+
+@keyframes pulseDot {
+  0% { opacity: 0.55; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.55; transform: scale(0.82); }
+}
+
+/* 逐句淡入上浮：运行时在行切换时给绑定元素加 .ls-enter（先移除→reflow→再加） */
+@keyframes lsIn {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lsInSoft {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.current.ls-enter {
+  animation: lsIn 0.72s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+}
+
+.translation.ls-enter {
+  animation: lsInSoft 0.78s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+}
+
+.next-text.ls-enter {
+  animation: lsInSoft 0.82s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+}
+
+:root[data-param-motion="off"] .aurora *,
+:root[data-param-motion="off"] .aurora *::before,
+:root[data-param-motion="off"] .aurora *::after {
+  animation: none !important;
+}
+
+:root[data-param-motion="subtle"] .blob--1 { animation-duration: 48s; }
+:root[data-param-motion="subtle"] .blob--2 { animation-duration: 58s; }
+:root[data-param-motion="subtle"] .blob--3 { animation-duration: 42s; }
+:root[data-param-motion="subtle"] .vinyl,
+:root[data-param-motion="subtle"] .vinyl__sheen { animation-duration: 46s; }
+:root[data-param-motion="subtle"] .current.ls-enter { animation-duration: 0.95s; }
+:root[data-param-motion="subtle"] .translation.ls-enter,
+:root[data-param-motion="subtle"] .next-text.ls-enter { animation-duration: 1.05s; }

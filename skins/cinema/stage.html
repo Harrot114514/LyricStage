@@ -1,0 +1,88 @@
+<div class="cinema">
+  <div class="cinema__backdrop" aria-hidden="true">
+    <div class="backdrop-base"></div>
+    <div class="backdrop-fallback"></div>
+    <img class="backdrop-art" data-lyric="albumArt" alt="" draggable="false">
+    <div class="backdrop-tint"></div>
+    <div class="backdrop-halo backdrop-halo--warm"></div>
+    <div class="backdrop-halo backdrop-halo--cool"></div>
+    <div class="backdrop-scrim"></div>
+    <div class="backdrop-vignette"></div>
+  </div>
+  <div class="cinema__grain" aria-hidden="true"></div>
+  <div class="cinema__frame" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="top__left">
+      <span class="brand">LYRICSTAGE</span>
+      <span class="brand__star" aria-hidden="true">✦</span>
+      <span class="brand__sub">PICTURES</span>
+    </div>
+    <div class="top__center">
+      <div class="top__title" data-lyric="title"></div>
+      <div class="top__sub">
+        <span data-lyric="artist"></span>
+        <span class="top__sep" aria-hidden="true"></span>
+        <span data-lyric="album"></span>
+      </div>
+    </div>
+    <div class="top__right">
+      <span class="source-dot" aria-hidden="true"></span>
+      <span data-lyric="sourceName"></span>
+    </div>
+  </header>
+
+  <main class="stage-center">
+    <div class="lyric-stack">
+      <div class="neighbor neighbor--prev">
+        <span class="neighbor__label">上一句</span>
+        <span class="neighbor__text" data-lyric="prev"></span>
+      </div>
+
+      <div class="current" data-lyric="current"></div>
+
+      <div class="state-caption" aria-hidden="true">
+        <span data-ph="no-track">AWAITING THE MUSIC</span>
+        <span data-ph="idle">STAND BY</span>
+        <span data-ph="loading">SEARCHING FOR LYRICS</span>
+        <span data-ph="missing">NO LYRICS FOUND</span>
+        <span data-ph="error">NO LYRICS FOUND</span>
+        <span data-ph="instrumental">INSTRUMENTAL · ENJOY THE MUSIC</span>
+        <span data-ph="prelude">THE SONG BEGINS</span>
+      </div>
+
+      <div class="ornament" aria-hidden="true">
+        <span class="ornament__line"></span>
+        <span class="ornament__star">✦</span>
+        <span class="ornament__line ornament__line--right"></span>
+      </div>
+
+      <div class="subtitle-row">
+        <span class="subtitle" data-lyric="translation"></span>
+      </div>
+
+      <div class="neighbor neighbor--next">
+        <span class="neighbor__label">接下来</span>
+        <span class="neighbor__text" data-lyric="next"></span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bottom">
+    <div class="bottom__meta bottom__meta--left">
+      <span class="tiny-label">LYRICS</span>
+      <span class="tiny-value" data-lyric="providerName"></span>
+    </div>
+    <div class="progress-row">
+      <span class="time" data-lyric="time"></span>
+      <div class="progress" aria-hidden="true">
+        <span class="progress__fill"></span>
+        <span class="progress__dot"></span>
+      </div>
+      <span class="duration" data-lyric="duration"></span>
+    </div>
+    <div class="bottom__meta bottom__meta--right">
+      <span class="tiny-value">EVERY NIGHT HAS ITS SONG</span>
+    </div>
+  </footer>
+</div>

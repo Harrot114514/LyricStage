@@ -1,0 +1,8 @@
+{
+  "id": "json-file-source",
+  "name": "JSON 文件桥接",
+  "version": "1.0.0",
+  "author": "LyricStage",
+  "description": "把任意播放器或脚本写入 data/now-playing.json 的歌曲信息，作为一个自动捕获源接入歌词舞台。",
+  "main": "index.js"
+}

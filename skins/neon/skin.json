@@ -1,0 +1,263 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "neon",
+  "name": "霓虹脉冲",
+  "subtitle": "Neon Pulse · 赛博电子现场",
+  "version": "1.0.0",
+  "author": "LyricStage",
+  "description": "赛博电子现场风格：高对比霓虹、粗黑展示字、旋转黑胶与方形封面，青蓝 × 洋红 × 酸性黄。默认透明画布，可开启氛围光与背景压暗，适配演唱会、电音派对与夜间杂谈直播。",
+  "stage": "stage.html",
+  "styles": ["style.css"],
+  "preview": "preview.png",
+  "capabilities": ["synced-lyrics", "translation", "album-art", "progress", "placeholders"],
+  "params": [
+    {
+      "key": "accent",
+      "label": "霓虹青 · 主色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#58f4ff",
+      "help": "歌词辉光、封面光晕与主色点缀；建议选择高亮冷色"
+    },
+    {
+      "key": "accent2",
+      "label": "洋红 · 辅色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#ff3f8e",
+      "help": "背景氛围光、进度条尾端与黑胶标签的对比色"
+    },
+    {
+      "key": "spark",
+      "label": "酸性黄 · 点睛",
+      "group": "色彩",
+      "type": "color",
+      "default": "#e9ff4d",
+      "help": "均衡器、下一句标签、黑胶标签与进度滑块的点睛色"
+    },
+    {
+      "key": "lyricColor",
+      "label": "歌词文字色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f5fbff",
+      "help": "当前歌词的渐变高光色；建议接近白色，保证直播画面中的可读性"
+    },
+    {
+      "key": "glow",
+      "label": "发光强度",
+      "group": "色彩",
+      "type": "range",
+      "default": 62,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "help": "歌词、封面描边与黑胶光晕的强度；0 为干净利落的实色"
+    },
+    {
+      "key": "fontStyle",
+      "label": "歌词字体",
+      "group": "排版",
+      "type": "select",
+      "default": "display",
+      "options": [
+        { "label": "展示黑体 · 粗黑 + Bricolage", "value": "display" },
+        { "label": "经典黑体 · LyricStage Sans", "value": "sans" },
+        { "label": "编辑宋体 · LyricStage Serif", "value": "serif" },
+        { "label": "手写文楷 · LXGW WenKai", "value": "wenkai" }
+      ],
+      "help": "当前歌词使用的字体族；英文与数字始终由本地 Bricolage Grotesque 补充"
+    },
+    {
+      "key": "lyricSize",
+      "label": "当前歌词字号",
+      "group": "排版",
+      "type": "range",
+      "default": 100,
+      "min": 64,
+      "max": 136,
+      "step": 1,
+      "unit": "px",
+      "help": "1920×1080 设计稿像素；运行时自动等比缩放到实际画布"
+    },
+    {
+      "key": "titleSize",
+      "label": "曲名字号",
+      "group": "排版",
+      "type": "range",
+      "default": 40,
+      "min": 28,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "help": "封面下方曲目名称的字号"
+    },
+    {
+      "key": "translationSize",
+      "label": "翻译字号",
+      "group": "排版",
+      "type": "range",
+      "default": 28,
+      "min": 20,
+      "max": 42,
+      "step": 1,
+      "unit": "px",
+      "help": "歌词译文（衬线体）的字号"
+    },
+    {
+      "key": "align",
+      "label": "歌词对齐",
+      "group": "排版",
+      "type": "select",
+      "default": "left",
+      "options": [
+        { "label": "左对齐 · 编辑感", "value": "left" },
+        { "label": "居中 · 海报感", "value": "center" },
+        { "label": "右对齐 · 镜像感", "value": "right" }
+      ],
+      "help": "调整歌词区的对齐方式；封面与曲目信息保持左对齐"
+    },
+    {
+      "key": "showCover",
+      "label": "封面与曲目区",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "关闭后隐藏封面、曲目信息与电平表，歌词独占舞台（全屏唱歌场景）"
+    },
+    {
+      "key": "showMeta",
+      "label": "曲名与歌手",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示封面下方的曲目名称、歌手与专辑"
+    },
+    {
+      "key": "showTranslation",
+      "label": "显示翻译",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "有译文时显示；无译文时该行自动隐藏"
+    },
+    {
+      "key": "showNext",
+      "label": "显示下一句",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "在底部显示下一句歌词作为提示；前奏时显示第一句"
+    },
+    {
+      "key": "showHeader",
+      "label": "顶部品牌栏",
+      "group": "内容",
+      "type": "toggle",
+      "default": true,
+      "help": "显示 NEON PULSE 品牌标识、来源与 ON AIR 状态"
+    },
+    {
+      "key": "atmosphere",
+      "label": "氛围光强度",
+      "group": "背景",
+      "type": "range",
+      "default": 58,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "help": "背景霓虹光晕、透视网格与扫描线的整体亮度；0 为完全透明"
+    },
+    {
+      "key": "showGrid",
+      "label": "透视网格",
+      "group": "背景",
+      "type": "toggle",
+      "default": true,
+      "help": "显示细网格墙面与地面透视网格"
+    },
+    {
+      "key": "showScanlines",
+      "label": "扫描线与噪点",
+      "group": "背景",
+      "type": "toggle",
+      "default": true,
+      "help": "显示 CRT 扫描线、缓慢扫光与轻微胶片噪点"
+    },
+    {
+      "key": "scrim",
+      "label": "背景压暗",
+      "group": "背景",
+      "type": "range",
+      "default": 0,
+      "min": 0,
+      "max": 85,
+      "step": 1,
+      "unit": "%",
+      "help": "直播画面较亮时调高（建议 40–65）以压暗底图、提升可读性；默认 0 保持全透明"
+    },
+    {
+      "key": "motion",
+      "label": "全局动效",
+      "group": "动效",
+      "type": "toggle",
+      "default": true,
+      "help": "关闭后停止黑胶旋转、电平衡律、呼吸光与入场动画，保持静态画面"
+    },
+    {
+      "key": "spin",
+      "label": "黑胶旋转",
+      "group": "动效",
+      "type": "toggle",
+      "default": true,
+      "help": "播放时缓慢旋转黑胶唱片，暂停时自动停住"
+    },
+    {
+      "key": "showEq",
+      "label": "均衡器律动",
+      "group": "动效",
+      "type": "toggle",
+      "default": true,
+      "help": "显示封面下方的 AUDIO OUT 电平条，随播放状态律动"
+    },
+    {
+      "key": "offsetX",
+      "label": "水平偏移",
+      "group": "位置",
+      "type": "range",
+      "default": 0,
+      "min": -120,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "help": "整体左右平移，用于避开摄像头或主播画面"
+    },
+    {
+      "key": "offsetY",
+      "label": "垂直偏移",
+      "group": "位置",
+      "type": "range",
+      "default": 0,
+      "min": -80,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "help": "整体上下平移"
+    },
+    {
+      "key": "scale",
+      "label": "整体缩放",
+      "group": "位置",
+      "type": "range",
+      "default": 100,
+      "min": 80,
+      "max": 115,
+      "step": 1,
+      "unit": "%",
+      "help": "以舞台中心为原点缩放整个画面；100 为原始大小"
+    }
+  ]
+}

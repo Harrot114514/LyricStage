@@ -1,0 +1,4 @@
+{
+  "params": { "accent": "#f0b45f", "lyricSize": 42, "bottomGap": 48, "showTranslation": true, "motion": "full" },
+  "customCss": ""
+}

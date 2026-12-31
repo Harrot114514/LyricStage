@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>关于 · LyricStage 歌词舞台</title>
+  <meta name="description" content="LyricStage 歌词舞台 — 面向 OBS 的极简直播歌词工具。关于、版本、隐私说明与 GitHub 仓库。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%23c9f25f'/%3E%3Cpath d='M12 28V16M18 32V12M24 27V17M30 30V14' stroke='%230b0d0c' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <style>
+    :root {
+      --bg: #070a09;
+      --text: #f4f1e8;
+      --muted: #aab0a5;
+      --dim: #7f877f;
+      --lime: #c9f25f;
+      --lime-ink: #0b0d0c;
+      --line: rgba(244, 241, 232, 0.1);
+      --line-soft: rgba(244, 241, 232, 0.06);
+      --panel: rgba(255, 255, 255, 0.035);
+      --display: 'LyricStage Sans', 'Microsoft YaHei', sans-serif;
+      --serif: 'LyricStage Serif', 'Songti SC', serif;
+      --mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+      font-family: var(--display); font-size: 14px; line-height: 1.75;
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .ambient { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .ambient::before, .ambient::after { content: ""; position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+    .ambient::before { width: 720px; height: 720px; left: -240px; top: -300px; background: radial-gradient(circle, rgba(201, 242, 95, .16), transparent 68%); }
+    .ambient::after { width: 760px; height: 760px; right: -260px; bottom: -360px; background: radial-gradient(circle, rgba(244, 172, 104, .16), transparent 68%); }
+    .wrap { position: relative; z-index: 1; width: min(1040px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 40px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 22px; border-bottom: 1px solid var(--line-soft); }
+    .brand { display: inline-flex; align-items: center; gap: 11px; }
+    .brand__mark { width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center; background: var(--lime); box-shadow: 0 8px 24px rgba(201, 242, 95, .18); }
+    .brand__mark svg { width: 30px; height: 30px; }
+    .brand__name { display: block; font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
+    .brand__name i { color: var(--lime); font-style: normal; }
+    .brand__sub { display: block; margin-top: 4px; color: var(--dim); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; }
+    .top__links { display: inline-flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .top__links a { color: var(--muted); font-size: 12px; font-weight: 600; transition: color .18s ease; }
+    .top__links a:hover { color: var(--text); }
+    .top__links .is-primary { color: var(--lime); }
+
+    .hero { padding: 44px 0 26px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 14px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px rgba(201, 242, 95, .7); }
+    h1 { margin: 0; font-family: var(--serif); font-size: clamp(34px, 5.2vw, 54px); font-weight: 600; letter-spacing: .01em; line-height: 1.18; }
+    h1 em { color: var(--lime); font-style: normal; }
+    .lead { max-width: 680px; margin: 16px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.85; }
+    .hero__meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .025); color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+    .pill b { color: var(--text); font-weight: 600; }
+    .pill--lime { color: var(--lime); border-color: rgba(201, 242, 95, .34); background: rgba(201, 242, 95, .07); }
+    .hero__actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 15px; border: 1px solid transparent; border-radius: 10px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease; white-space: nowrap; }
+    .btn:active { transform: translateY(1px); }
+    .btn--primary { background: var(--lime); color: var(--lime-ink); box-shadow: 0 8px 26px rgba(201, 242, 95, .16); }
+    .btn--primary:hover { background: #d6fb77; }
+    .btn--ghost { color: var(--text); background: rgba(255, 255, 255, .035); border-color: var(--line); }
+    .btn--ghost:hover { background: rgba(255, 255, 255, .065); border-color: rgba(244, 241, 232, .2); }
+    .btn svg { width: 15px; height: 15px; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .card { padding: 20px 20px 18px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, rgba(255, 255, 255, .038), rgba(255, 255, 255, .018)); box-shadow: 0 20px 60px rgba(0, 0, 0, .18); }
+    .card--wide { grid-column: 1 / -1; }
+    .card__kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--dim); font-size: 9.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+    .card__kicker i { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); font-style: normal; }
+    .card h2 { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1.35; }
+    .card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.85; }
+    .card p + p { margin-top: 8px; }
+    .card strong { color: var(--text); font-weight: 600; }
+    .card a:not(.btn) { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(201, 242, 95, .35); }
+    .card a:not(.btn):hover { text-decoration-color: var(--lime); }
+    .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .list li { position: relative; padding-left: 16px; color: var(--muted); font-size: 12.5px; line-height: 1.8; }
+    .list li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: rgba(201, 242, 95, .72); }
+    .list b { color: var(--text); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid var(--line-soft); border-radius: 7px; background: rgba(255, 255, 255, .02); color: var(--dim); font-family: var(--mono); font-size: 9.5px; letter-spacing: .01em; }
+    .kv { display: grid; grid-template-columns: 92px 1fr; gap: 7px 12px; margin-top: 10px; font-size: 12px; }
+    .kv dt { color: var(--dim); }
+    .kv dd { margin: 0; color: var(--muted); }
+    .kv dd a { color: var(--lime); }
+    .notice { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(201, 242, 95, .22); border-radius: 10px; background: rgba(201, 242, 95, .05); color: var(--muted); font-size: 11.5px; line-height: 1.75; }
+    .notice b { color: var(--lime); font-weight: 600; }
+    .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line-soft); color: var(--dim); font-size: 10.5px; letter-spacing: .01em; }
+    .foot__links { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .foot a { color: var(--muted); }
+    .foot a:hover { color: var(--lime); }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 640px); padding-top: 18px; }
+      .hero { padding-top: 30px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 17px 16px 15px; }
+      .kv { grid-template-columns: 82px 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/" aria-label="LyricStage 歌词舞台 — 极简页">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#c9f25f"/><path d="M12 28V16M18 32V12M24 27V17M30 30V14" fill="none" stroke="#0b0d0c" stroke-width="3.4" stroke-linecap="round"/></svg>
+        </span>
+        <span>
+          <span class="brand__name">LyricStage<i>.</i></span>
+          <span class="brand__sub">歌词舞台 · Broadcast Studio</span>
+        </span>
+      </a>
+      <nav class="top__links" aria-label="页面链接">
+        <a href="/">极简页</a>
+        <a href="/admin/#/stage">高级控制台</a>
+        <a class="is-primary" href="https://github.com/Harrot114514/LyricStage" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">About · 关于</p>
+        <h1>把每一句歌词，<br>送上<em>舞台</em>。</h1>
+        <p class="lead">LyricStage 是一个本地运行的直播歌词工具：自动抓取音乐播放器里正在唱的那一句，透明叠加到 OBS 浏览器源。默认只有标题、歌手、当前歌词、可选翻译和一条细细的进度线——没有封面、卡片或多余装饰，每个组件都能拖动、按像素定位、换成你喜欢的字体。</p>
+        <div class="hero__meta">
+          <span class="pill pill--lime"><b>LyricStage</b> <span>v<span id="appVersion">1.0.0</span></span></span>
+          <span class="pill">MIT License</span>
+          <span class="pill">本地运行 · 不上传歌词</span>
+          <span class="pill">Windows · OBS 浏览器源</span>
+        </div>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="/">打开极简页 <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="https://github.com/Harrot114514/LyricStage" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            GitHub 仓库
+          </a>
+          <a class="btn btn--ghost" href="/admin/#/stage">高级控制台</a>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card__kicker"><i></i> What it is</div>
+          <h2>一个只把歌词放上画面的工具</h2>
+          <p>不需要封面、卡片或花哨动效。LyricStage 默认只显示标题、歌手、正在唱的那一句（最多三行）、可选翻译和一条细进度线；没歌、加载中或找不到歌词时画面保持空白，不在直播里弹提示。</p>
+          <p>左侧预览可以直接拖动组件调位置，也可以按舞台像素精确填写 X / Y；字号、行距、颜色、阴影、底衬、进度条宽度与颜色都能实时调、自动保存。</p>
+        </section>
+
+        <section class="card">
+          <div class="card__kicker"><i></i> Highlights</div>
+          <h2>主要能力</h2>
+          <ul class="list">
+            <li><b>纯歌词皮肤</b>：标题 / 歌手 / 歌词 / 翻译 / 进度线，独立开关与样式。</li>
+            <li><b>像素定位</b>：组件拖动实时预览并同步到 OBS；X/Y 滑杆 + 数字手填 + 单字段 ↺；整体位置与整组拖动。</li>
+            <li><b>舞台像素 ↔ OBS</b>：舞台宽高默认 2560×1440，读取 OBS 叠加页实际上报的像素并核对是否一致。</li>
+            <li><b>自定义字体</b>：上传本地 TTF / OTF / WOFF / WOFF2，OBS 叠加页自动重载。</li>
+            <li><b>歌词匹配</b>：网易云音乐 / LRCLIB 多源匹配，支持搜歌换词、本地 LRC、歌词偏移与手动锁定。</li>
+            <li><b>高级控制台</b>：外观、皮肤库（含 4 套额外皮肤与 .lskin 导入导出）、音源、OBS 联动、开发者工具。</li>
+          </ul>
+        </section>
+
+        <section class="card card--wide">
+          <div class="card__kicker"><i></i> Progress &amp; Privacy</div>
+          <h2>进度读取与隐私</h2>
+          <p>LyricStage 以<strong>只读</strong>方式读取网易云音乐客户端里的播放时间轴（<span class="chip">cloudmusic.dll</span> 中的时间变量）来提供毫秒级真实进度，能准确跟随播放、暂停、恢复与拖动；不写内存、不注入、不读取账号或 Cookie。读不到时自动回退到窗口标题兜底（按本地时钟估算），不会输出假进度；其它播放器走 Windows SMTC。</p>
+          <p>歌名、歌词与进度都只在本机处理和展示；服务只监听 <span class="chip">127.0.0.1</span>，不需要登录，也不会上传歌词、播放记录或账号信息。程序联网仅用于查询公开歌词接口（网易云 / LRCLIB）与打开 GitHub 链接。</p>
+          <div class="notice"><b>关于 SMTC：</b>Windows 自带的系统媒体控制。网易云从 3.1.34 才提供「开启 SMTC」开关（3.1.29 及更早没有），但部分版本的时间轴不可靠；在本机实测中，LyricStage 优先采用只读内存时间轴，SMTC 仅作为回退。</div>
+        </section>
+
+        <section class="card">
+          <div class="card__kicker"><i></i> Credits</div>
+          <h2>字体与致谢</h2>
+          <p>界面与舞台使用本机打包的开源字体：<strong>思源宋体 / 思源黑体</strong>（Noto Serif / Sans SC）、<strong>霞鹜文楷</strong>（LXGW WenKai）、<strong>Manrope</strong>、<strong>Bricolage Grotesque</strong>，均为 SIL Open Font License。演示曲目《星河入梦》《晚风来信》为原创示例。</p>
+          <p>网易云内存时间轴的 AOB 定位思路参考了 <a href="https://github.com/extrant/163MusicMemLyrics" target="_blank" rel="noopener">extrant/163MusicMemLyrics</a>。字体许可见 <a href="/docs/FONT_LICENSES.md">FONT_LICENSES.md</a>。</p>
+        </section>
+
+        <section class="card">
+          <div class="card__kicker"><i></i> Project</div>
+          <h2>项目信息</h2>
+          <dl class="kv">
+            <dt>项目</dt><dd>LyricStage · 歌词舞台</dd>
+            <dt>当前版本</dt><dd>v<span id="appVersion2">1.0.0</span> · 纯歌词皮肤 v1.2.0</dd>
+            <dt>运行环境</dt><dd>Windows 10/11 · Node.js 20+ · OBS 浏览器源</dd>
+            <dt>本地地址</dt><dd><span id="localOrigin">http://127.0.0.1:4318</span></dd>
+            <dt>作者</dt><dd><a href="https://github.com/Harrot114514" target="_blank" rel="noopener">Harrot114514</a></dd>
+            <dt>许可证</dt><dd><a href="https://github.com/Harrot114514/LyricStage/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a></dd>
+            <dt>源码</dt><dd><a href="https://github.com/Harrot114514/LyricStage" target="_blank" rel="noopener">github.com/Harrot114514/LyricStage</a></dd>
+          </dl>
+          <div class="hero__actions">
+            <a class="btn btn--ghost" href="https://github.com/Harrot114514/LyricStage/blob/master/README.md" target="_blank" rel="noopener">使用说明</a>
+            <a class="btn btn--ghost" href="https://github.com/Harrot114514/LyricStage/issues" target="_blank" rel="noopener">问题反馈</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span>© <span id="year">2026</span> LyricStage · 为直播而生</span>
+      <span class="foot__links">
+        <a href="/">极简页</a>
+        <a href="/admin/#/stage">高级控制台</a>
+        <a href="https://github.com/Harrot114514/LyricStage" target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var y = document.getElementById('year');
+      if (y) y.textContent = String(new Date().getFullYear());
+      var origin = document.getElementById('localOrigin');
+      if (origin && location.origin) origin.textContent = location.origin;
+      fetch('/api/health', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.version) return;
+          ['appVersion', 'appVersion2'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = String(data.version);
+          });
+        })
+        .catch(function () { /* 离线时保留静态版本号 */ });
+    })();
+  </script>
+</body>
+</html>

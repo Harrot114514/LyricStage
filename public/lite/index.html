@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LyricStage · 纯歌词</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%23c9f25f'/%3E%3Cpath d='M12 28V16M18 32V12M24 27V17M30 30V14' stroke='%230b0d0c' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/lite/styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__glow ambient__glow--lime"></span>
+    <span class="ambient__glow ambient__glow--warm"></span>
+    <span class="ambient__grain"></span>
+  </div>
+
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="/lite/" aria-label="LyricStage 纯歌词">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="36" height="36">
+            <rect width="44" height="44" rx="12" fill="#c9f25f"/>
+            <path d="M12 28V16M18 32V12M24 27V17M30 30V14" fill="none" stroke="#0b0d0c" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">LyricStage<span class="brand__dot">.</span></span>
+          <span class="brand__sub">纯歌词 · LYRICS ONLY</span>
+        </span>
+      </a>
+      <div class="top__right">
+        <span class="mode-pill" id="modePill">纯歌词</span>
+        <a class="top__link" href="/about/" target="_blank" rel="noopener">关于</a>
+        <a class="top__link" href="/admin/#/stage">高级控制台 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__dot"></span> LIVE LYRICS <span class="eyebrow__sep">/</span> 纯歌词模式</p>
+        <h1 class="hero__title">只把歌词，放到直播画面上。</h1>
+        <p class="hero__lead">标题、歌词、翻译、进度，都可以单独开关、单独调；没有封面、卡片或多余装饰。</p>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="stage-col" aria-label="歌词叠加预览">
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="frame__label"><span class="rec-dot"></span> LIVE PREVIEW</span>
+            <span class="frame__meta">透明叠加 · 16:9<span class="frame__sep">/</span><span id="frameSkin">纯歌词</span></span>
+          </div>
+          <div class="screen">
+            <div class="scene" aria-hidden="true">
+              <span class="scene__moon"></span>
+              <span class="scene__hill scene__hill--far"></span>
+              <span class="scene__hill scene__hill--near"></span>
+              <span class="scene__grain"></span>
+              <span class="scene__tag">YOUR LIVE ROOM</span>
+            </div>
+            <iframe id="preview" class="preview" title="歌词叠加预览" allowtransparency="true" tabindex="-1"></iframe>
+          </div>
+        </div>
+
+        <div class="under">
+          <div class="now">
+            <span class="now__dot" id="stateDot"></span>
+            <span class="now__text" id="statusText">正在连接…</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost" id="autoBtn" type="button" hidden>返回自动捕获</button>
+            <button class="btn btn--ghost" id="demoBtn" type="button">播放演示</button>
+            <button class="btn btn--primary" id="copyBtn" type="button">
+              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 7V5.6A1.6 1.6 0 0 0 11.4 4H5.6A1.6 1.6 0 0 0 4 5.6v5.8A1.6 1.6 0 0 0 5.6 13H7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span id="copyLabel">复制 OBS 地址</span>
+            </button>
+          </div>
+        </div>
+        <p class="tracking-tip" id="trackingTip" hidden></p>
+
+        <p class="drag-tip">
+          <b>调位置</b>：在左侧预览里直接拖动标题 / 歌手 / 歌词 / 翻译 / 进度，拖动时预览实时跟随；也可以在右侧各组件标签里手填 X / Y（舞台像素，X 基准跟随文字对齐，Y 为组件底边）。「布局 → 整体 X / Y 位置」可整组平移，打开「整体拖动」后在预览里拖任意位置即可整组移动。
+        </p>
+
+        <p class="obs-tip">
+          <b>OBS 用法</b>：来源 <span class="kbd">+</span> → 浏览器 → 粘贴地址；<b>宽度 × 高度</b>请填 <b id="tipStagePx">2560×1440</b>（与右侧「布局 → 舞台像素」一致；在 OBS 里改了像素，这里也跟着改）。
+          <span class="obs-tip__url" id="obsUrl"></span>
+        </p>
+      </section>
+
+      <aside class="panel" aria-label="歌词样式">
+        <div class="panel__head">
+          <div>
+            <div class="panel__kicker">LOOK</div>
+            <h2 class="panel__title">歌词样式</h2>
+          </div>
+          <span class="saved" id="saveState"><span class="saved__dot"></span>自动保存</span>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="组件">
+          <button class="tabs__btn" type="button" role="tab" data-tab="title" aria-selected="false">标题</button>
+          <button class="tabs__btn" type="button" role="tab" data-tab="lyrics" aria-selected="true">歌词</button>
+          <button class="tabs__btn" type="button" role="tab" data-tab="translation" aria-selected="false">翻译</button>
+          <button class="tabs__btn" type="button" role="tab" data-tab="progress" aria-selected="false">进度</button>
+          <button class="tabs__btn" type="button" role="tab" data-tab="layout" aria-selected="false">布局</button>
+        </div>
+        <div class="tab-panels" id="controls"></div>
+        <div class="font-tray" id="fontTray" hidden>
+          <span class="font-tray__label">自定义字体</span>
+          <div class="font-tray__chips" id="fontChips"></div>
+        </div>
+        <p class="panel__note">每个组件都能单独开关、调样式和摆位置。位置、舞台宽高、字号、进度条宽度等像素设置都能在数字框里直接手填；左侧预览可拖动，实时生效。点字体旁的「＋ 字体」可添加本机字体（TTF / OTF / WOFF / WOFF2）。</p>
+        <div class="panel__foot">
+          <a href="/admin/#/appearance">更多参数与自定义 CSS <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <span>LyricStage · 纯歌词模式</span>
+      <span>想换皮肤、搜歌换词、调歌词偏移或一键添加 OBS？<a href="/admin/#/stage">进入高级控制台</a><a href="/about/" target="_blank" rel="noopener">关于 LyricStage</a></span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+  <script type="module" src="/lite/app.js"></script>
+</body>
+</html>

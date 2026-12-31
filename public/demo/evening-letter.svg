@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9e9cf"/>
+      <stop offset="0.28" stop-color="#f7c796"/>
+      <stop offset="0.52" stop-color="#f0976b"/>
+      <stop offset="0.74" stop-color="#c8584e"/>
+      <stop offset="1" stop-color="#4d2438"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.48" r="0.55">
+      <stop offset="0" stop-color="#fff7de"/>
+      <stop offset="0.55" stop-color="#ffe2a8"/>
+      <stop offset="0.86" stop-color="#ffc47d" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffb370" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a4464b"/>
+      <stop offset="1" stop-color="#6d2c44"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55243e"/>
+      <stop offset="1" stop-color="#2b172c"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4b17a" stop-opacity="0.7"/>
+      <stop offset="0.4" stop-color="#b6554e" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#3d1e35" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="blur12"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="blur28"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="5" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="t"><feFuncA type="linear" slope="0.7"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="t" mode="soft-light"/>
+    </filter>
+    <clipPath id="frame"><rect width="900" height="900"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="900" height="900" fill="url(#sky)"/>
+
+    <!-- 落日 -->
+    <circle cx="614" cy="314" r="262" fill="url(#sun)" opacity="0.85"/>
+    <circle cx="614" cy="314" r="118" fill="#fff0cf" opacity="0.94"/>
+    <circle cx="614" cy="314" r="118" fill="none" stroke="#fff9ea" stroke-width="1.2" opacity="0.65"/>
+
+    <!-- 云层 -->
+    <g filter="url(#blur12)">
+      <ellipse cx="180" cy="238" rx="188" ry="26" fill="#fff1d6" opacity="0.5"/>
+      <ellipse cx="290" cy="268" rx="156" ry="16" fill="#ffe0b4" opacity="0.48"/>
+      <ellipse cx="734" cy="190" rx="150" ry="19" fill="#fff1d6" opacity="0.42"/>
+      <ellipse cx="132" cy="390" rx="190" ry="22" fill="#ffd9ae" opacity="0.33"/>
+      <ellipse cx="790" cy="452" rx="170" ry="20" fill="#ffd09f" opacity="0.32"/>
+    </g>
+
+    <!-- 飞鸟 -->
+    <g fill="none" stroke="#5c2a37" stroke-width="2" stroke-linecap="round" opacity="0.72">
+      <path d="M272 356c7-8 13-8 19 0 6-8 12-8 19 0"/>
+      <path d="M338 322c5-6 10-6 15 0 5-6 10-6 15 0"/>
+      <path d="M221 306c4-5 8-5 12 0 4-5 8-5 12 0"/>
+    </g>
+
+    <!-- 远山与水面 -->
+    <path d="M0 590C118 566 214 572 316 606c98 33 172 8 272-6 122-17 213 1 312 24v276H0z" fill="url(#hillFar)" opacity="0.85"/>
+    <path d="M0 650c112-30 215-18 300 8 92 28 165 47 263 12 113-40 219-28 337 2v228H0z" fill="url(#hillNear)"/>
+    <path d="M468 655c73-26 168-21 270 8 68 20 116 18 162 10v114c-74-24-150-18-238 2-84 19-148 18-215-2 22-38 26-89 21-132z" fill="url(#water)" opacity="0.85"/>
+    <g stroke="#ffe2b4" stroke-linecap="round" opacity="0.55">
+      <path d="M528 680h158" stroke-width="2"/>
+      <path d="M568 704h190" stroke-width="1.5" opacity="0.75"/>
+      <path d="M614 730h118" stroke-width="2"/>
+      <path d="M654 754h152" stroke-width="1.2" opacity="0.6"/>
+      <path d="M706 778h82" stroke-width="1.6" opacity="0.7"/>
+    </g>
+
+    <!-- 邮戳与邮票 -->
+    <g transform="translate(716 70) rotate(5)">
+      <rect x="0" y="0" width="108" height="132" fill="#f6e8ce" opacity="0.95"/>
+      <rect x="0" y="0" width="108" height="132" fill="none" stroke="#7e3d42" stroke-width="1" opacity="0.45"/>
+      <g fill="#7e3d42" opacity="0.5">
+        <circle cx="0" cy="0" r="5"/><circle cx="18" cy="0" r="5"/><circle cx="36" cy="0" r="5"/><circle cx="54" cy="0" r="5"/><circle cx="72" cy="0" r="5"/><circle cx="90" cy="0" r="5"/><circle cx="108" cy="0" r="5"/>
+        <circle cx="0" cy="132" r="5"/><circle cx="18" cy="132" r="5"/><circle cx="36" cy="132" r="5"/><circle cx="54" cy="132" r="5"/><circle cx="72" cy="132" r="5"/><circle cx="90" cy="132" r="5"/><circle cx="108" cy="132" r="5"/>
+        <circle cx="0" cy="22" r="5"/><circle cx="0" cy="44" r="5"/><circle cx="0" cy="66" r="5"/><circle cx="0" cy="88" r="5"/><circle cx="0" cy="110" r="5"/>
+        <circle cx="108" cy="22" r="5"/><circle cx="108" cy="44" r="5"/><circle cx="108" cy="66" r="5"/><circle cx="108" cy="88" r="5"/><circle cx="108" cy="110" r="5"/>
+      </g>
+      <rect x="12" y="14" width="84" height="104" fill="#b95148" opacity="0.92"/>
+      <circle cx="54" cy="58" r="25" fill="#f7e4c2" opacity="0.92"/>
+      <path d="M32 80c18-15 31-15 44 0M39 70c12-9 20-9 30 0" fill="none" stroke="#f7e4c2" stroke-width="3" stroke-linecap="round"/>
+      <text x="54" y="108" text-anchor="middle" font-family="'Manrope',sans-serif" font-size="9" letter-spacing="2.4" fill="#f7e4c2">LETTER 0901</text>
+    </g>
+    <g transform="translate(628 146)" fill="none" stroke="#5e2a39" stroke-opacity="0.55" stroke-width="2">
+      <circle cx="0" cy="0" r="52"/>
+      <circle cx="0" cy="0" r="40" stroke-width="1"/>
+      <path d="M-62 -18h124M-62 14h124M-56 0h112" stroke-width="1" opacity="0.6"/>
+      <text x="0" y="-3" text-anchor="middle" font-family="'Manrope',sans-serif" font-size="10" letter-spacing="2" fill="#5e2a39" stroke="none">EVENING</text>
+      <text x="0" y="13" text-anchor="middle" font-family="'Manrope',sans-serif" font-size="9" letter-spacing="2.6" fill="#5e2a39" stroke="none">POST · 18:30</text>
+    </g>
+
+    <!-- 手写信件涂鸦 -->
+    <g opacity="0.65" fill="none" stroke="#3a1c2c" stroke-width="1.2">
+      <path d="M74 130c28-12 54-10 82 2 32 14 42 44 24 68-22 29-66 26-78 2-11-21 11-42 35-36 26 6 33 35 11 53-23 19-64 11-92-13" stroke-linecap="round"/>
+      <path d="M90 172c22-2 34 4 46 14" stroke-linecap="round" opacity="0.6"/>
+    </g>
+
+    <!-- 底部文字区 -->
+    <g fill="#fbf0da">
+      <text x="74" y="100" font-family="'Manrope','Segoe UI',sans-serif" font-size="12" letter-spacing="4.6" opacity="0.82">POSTCARD FROM THE EVENING</text>
+      <line x1="74" y1="116" x2="330" y2="116" stroke="#fbf0da" stroke-opacity="0.38"/>
+      <text x="74" y="756" font-family="'Noto Serif SC','Songti SC',serif" font-size="106" font-weight="600" letter-spacing="12">晚风来信</text>
+      <text x="80" y="805" font-family="'Manrope','Segoe UI',sans-serif" font-size="14" letter-spacing="5.4" opacity="0.85">A LETTER BY EVENING WIND</text>
+      <text x="824" y="770" text-anchor="end" font-family="'Noto Serif SC','Songti SC',serif" font-size="25" letter-spacing="5">松屿</text>
+      <text x="824" y="802" text-anchor="end" font-family="'Manrope','Segoe UI',sans-serif" font-size="12" letter-spacing="3.4" opacity="0.72">《落日邮局》 · 2026</text>
+      <line x1="74" y1="844" x2="824" y2="844" stroke="#fbf0da" stroke-opacity="0.28"/>
+      <text x="74" y="870" font-family="'Manrope','Segoe UI',sans-serif" font-size="10.5" letter-spacing="3.2" opacity="0.65">SIGNED, SEALED, AND CARRIED BY THE WIND</text>
+      <path d="M824 862c-7 0-12 5-12 11 0 9 12 17 12 17s12-8 12-17c0-6-5-11-12-11z" fill="none" stroke="#fbf0da" stroke-opacity="0.65" stroke-width="1.3"/>
+      <circle cx="824" cy="873" r="3.3" fill="none" stroke="#fbf0da" stroke-opacity="0.65" stroke-width="1.2"/>
+    </g>
+    <rect x="0" y="0" width="900" height="900" filter="url(#paper)" opacity="0.35"/>
+  </g>
+</svg>

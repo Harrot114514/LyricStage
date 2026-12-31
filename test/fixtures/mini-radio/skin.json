@@ -1,0 +1,20 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "mini-radio",
+  "name": "迷你电台",
+  "subtitle": "Mini Radio · 最小示例",
+  "version": "1.0.0",
+  "author": "LyricStage Docs",
+  "description": "底部一条极简电台条：封面、单行大歌词、翻译、进度条。用于演示最小皮肤所需的全部文件与绑定。",
+  "stage": "stage.html",
+  "styles": ["style.css"],
+  "capabilities": ["synced-lyrics", "translation", "album-art", "progress", "placeholders"],
+  "params": [
+    { "key": "accent", "label": "电台主色", "group": "色彩", "type": "color", "default": "#f0b45f" },
+    { "key": "lyricSize", "label": "歌词字号", "group": "排版", "type": "range", "min": 28, "max": 64, "step": 1, "default": 42, "unit": "px", "cssUnit": "px" },
+    { "key": "bottomGap", "label": "距舞台底部", "group": "布局", "type": "range", "min": 20, "max": 160, "step": 2, "default": 48, "unit": "px", "cssUnit": "px" },
+    { "key": "showTranslation", "label": "显示翻译", "group": "内容", "type": "toggle", "default": true },
+    { "key": "motion", "label": "动效", "group": "动效", "type": "select", "default": "full", "options": [ { "label": "开启", "value": "full" }, { "label": "关闭", "value": "off" } ] }
+  ]
+}

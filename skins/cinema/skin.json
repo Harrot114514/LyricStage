@@ -1,0 +1,273 @@
+{
+  "format": "lyricstage-skin",
+  "formatVersion": 1,
+  "id": "cinema",
+  "name": "胶片情书",
+  "subtitle": "Celluloid Love Letter · 全屏电影字幕",
+  "version": "1.0.0",
+  "author": "LyricStage",
+  "description": "电影字幕式的全屏氛围皮肤：以专辑封面的巨大模糊光晕或深色胶片质感为背景，居中的海报级歌词、细衬线与手写点缀、上下信息层级、电影字幕式翻译。背景不透明度可调，可浓烈如电影剧照，也可轻盈地叠在直播画面上。",
+  "stage": "stage.html",
+  "styles": [
+    "style.css"
+  ],
+  "script": "skin.js",
+  "preview": "preview.png",
+  "capabilities": [
+    "synced-lyrics",
+    "translation",
+    "prev-next-lines",
+    "album-art",
+    "progress",
+    "placeholders",
+    "auto-fit",
+    "fullscreen-backdrop"
+  ],
+  "params": [
+    {
+      "key": "accent",
+      "label": "香槟金",
+      "group": "色彩",
+      "type": "color",
+      "default": "#e2c18c",
+      "help": "细线、星标、进度条与点缀文字的金色。"
+    },
+    {
+      "key": "haloColor",
+      "label": "光晕暖色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#e0a45c",
+      "help": "背景中心与封面模糊之外的第二层暖色光晕。"
+    },
+    {
+      "key": "textColor",
+      "label": "歌词文字",
+      "group": "色彩",
+      "type": "color",
+      "default": "#f7f0e4"
+    },
+    {
+      "key": "mutedColor",
+      "label": "次要文字",
+      "group": "色彩",
+      "type": "color",
+      "default": "#b9ad9c",
+      "help": "上下信息、字幕与相邻句子的颜色。"
+    },
+    {
+      "key": "bgColor",
+      "label": "胶片底色",
+      "group": "色彩",
+      "type": "color",
+      "default": "#0b0907",
+      "help": "没有封面或使用「深色胶片」背景时的基础底色。"
+    },
+    {
+      "key": "backdropStyle",
+      "label": "背景风格",
+      "group": "背景",
+      "type": "select",
+      "default": "blur",
+      "options": [
+        { "label": "封面大模糊光晕 · 推荐", "value": "blur" },
+        { "label": "深色胶片 · 无封面", "value": "film" },
+        { "label": "纯透明 · 只留文字", "value": "none" }
+      ],
+      "help": "「纯透明」会关闭背景层（文字阴影仍保留可读性），方便直接叠在直播画面上。"
+    },
+    {
+      "key": "backdropOpacity",
+      "label": "背景不透明度",
+      "group": "背景",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.9,
+      "help": "同时控制背景、暗角、上下压暗与光晕的整体强度；调低后更像轻盈字幕层。"
+    },
+    {
+      "key": "backdropBlur",
+      "label": "封面模糊",
+      "group": "背景",
+      "type": "range",
+      "min": 0,
+      "max": 140,
+      "step": 2,
+      "default": 64,
+      "unit": "px",
+      "cssUnit": "px"
+    },
+    {
+      "key": "backdropGlow",
+      "label": "光晕强度",
+      "group": "背景",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.72,
+      "help": "背景暖色/金色光晕的浓度，与「光晕暖色」配合。"
+    },
+    {
+      "key": "vignette",
+      "label": "电影暗角",
+      "group": "背景",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "grain",
+      "label": "胶片颗粒",
+      "group": "背景",
+      "type": "toggle",
+      "default": true,
+      "help": "叠加细颗粒并轻微闪动；关闭后画面更干净。"
+    },
+    {
+      "key": "lyricFont",
+      "label": "歌词字体",
+      "group": "排版",
+      "type": "font",
+      "default": "\"LyricStage Serif\", \"Noto Serif SC\", serif",
+      "options": [
+        {
+          "label": "思源宋体 · 推荐",
+          "value": "\"LyricStage Serif\", \"Noto Serif SC\", serif"
+        },
+        {
+          "label": "思源黑体",
+          "value": "\"LyricStage Sans\", \"Noto Sans SC\", sans-serif"
+        },
+        {
+          "label": "霞鹜文楷 · 手写感",
+          "value": "\"LXGW WenKai\", \"Kaiti SC\", serif"
+        }
+      ]
+    },
+    {
+      "key": "lyricSize",
+      "label": "歌词字号",
+      "group": "排版",
+      "type": "range",
+      "min": 64,
+      "max": 160,
+      "step": 2,
+      "default": 112,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "海报级大标题；超长歌词会在两行内自动收字号。"
+    },
+    {
+      "key": "lyricWeight",
+      "label": "歌词字重",
+      "group": "排版",
+      "type": "range",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "default": 520
+    },
+    {
+      "key": "lyricTracking",
+      "label": "歌词字距",
+      "group": "排版",
+      "type": "range",
+      "min": 0,
+      "max": 0.16,
+      "step": 0.01,
+      "default": 0.06,
+      "unit": "em",
+      "cssUnit": "em"
+    },
+    {
+      "key": "translationSize",
+      "label": "字幕字号",
+      "group": "排版",
+      "type": "range",
+      "min": 20,
+      "max": 40,
+      "step": 1,
+      "default": 27,
+      "unit": "px",
+      "cssUnit": "px"
+    },
+    {
+      "key": "subtitleStyle",
+      "label": "字幕风格",
+      "group": "排版",
+      "type": "select",
+      "default": "subtitle",
+      "options": [
+        { "label": "电影字幕 · 疏朗无衬线", "value": "subtitle" },
+        { "label": "衬线旁白 · 斜体宋", "value": "serif" },
+        { "label": "手写情书 · 霞鹜文楷", "value": "hand" }
+      ]
+    },
+    {
+      "key": "showTranslation",
+      "label": "显示翻译字幕",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "showNeighbors",
+      "label": "显示相邻两句",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "上一句（手写小字，淡出）与下一句（手写小字，预告）；前奏显示第一句。"
+    },
+    {
+      "key": "showMeta",
+      "label": "显示顶部曲目信息",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "顶部居中的曲名、歌手与专辑；左上品牌与右上播放器名称不受影响。"
+    },
+    {
+      "key": "showProgress",
+      "label": "显示底部进度",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "key": "showFrame",
+      "label": "显示细金线画框",
+      "group": "显隐",
+      "type": "toggle",
+      "default": true,
+      "help": "离画面边缘 30px 的细金色画框，像电影取景框。"
+    },
+    {
+      "key": "lyricOffsetY",
+      "label": "歌词垂直偏移",
+      "group": "布局",
+      "type": "range",
+      "min": -80,
+      "max": 80,
+      "step": 1,
+      "default": 0,
+      "unit": "px",
+      "cssUnit": "px",
+      "help": "正值下沉、负值上移整组歌词。"
+    },
+    {
+      "key": "motion",
+      "label": "环境动效",
+      "group": "动效",
+      "type": "select",
+      "default": "full",
+      "options": [
+        { "label": "完整 · 缓慢推镜与光晕呼吸", "value": "full" },
+        { "label": "轻柔 · 放慢推镜与颗粒", "value": "subtle" },
+        { "label": "关闭 · 静态剧照", "value": "off" }
+      ],
+      "help": "关闭后不播放逐句浮现、推镜、光晕呼吸与颗粒闪动；歌词与进度仍实时更新。"
+    }
+  ]
+}
