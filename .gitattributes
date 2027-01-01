@@ -1,0 +1,20 @@
+# Cross-platform line endings: Windows batch files must be CRLF for cmd.exe.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+
+# Binary assets (never convert line endings)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.exe binary
+*.zip binary
+*.lskin binary

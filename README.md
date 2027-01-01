@@ -24,6 +24,8 @@ LyricStage 是一个本地运行的直播歌词工具：自动抓取音乐播放
 
 > **从 GitHub 新克隆**：先在本目录执行 `npm install`，再 `npm start`（Windows 直接双击 `start.bat`，它会自动安装依赖并生成字体）。仓库不提交 `npm install` 自动生成的字体文件（约 51MB，位于 `public/fonts/` 与 `public/assets/fonts.css`，从依赖包复制而来）；原生桥 `native/SmtcBridge/bin/SmtcBridge.exe` 已随仓库提供。
 
+> **关于 `start.bat`**：批处理刻意只用 ASCII 英文提示，并由 [`.gitattributes`](.gitattributes) 固定为 CRLF 换行，避免中文 Windows 的 `cmd` 按 GBK 解析 UTF-8 中文导致乱码或命令错位。命令行请直接运行 `start.bat`（或双击），不要用 `sh start.bat`；Linux/macOS 用 `start.sh` 或 `npm start`。
+
 > OBS 浏览器源「LyricStage 歌词」已经加好，不需要再点一键添加。控制台的「测试连接 / 一键添加」也已配置好（OBS WebSocket 密码只保存在本机 `data/config.json`，不会进仓库）；换电脑或重置数据后，在高级控制台「OBS 联动」页重新填一次密码即可（OBS → 工具 → WebSocket 服务器设置）。
 
 ## 默认「纯歌词」有什么
