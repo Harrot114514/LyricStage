@@ -227,7 +227,7 @@ export function createAppearanceView() {
       el('span', { class: 'custom-css__summary-right' }, customFontsCount, icon('chevron-down', 'custom-css__chevron')),
     ),
     el('div', { class: 'custom-css__body' },
-      el('p', { class: 'field__help' }, '在任意字体下拉旁点「＋ 字体」上传本地字体（TTF / OTF / WOFF / WOFF2，最大 15 MB）。上传后自动应用到当前组件，并出现在所有字体下拉里；OBS 叠加页会自动重载加载新字体。'),
+      el('p', { class: 'field__help' }, '在任意字体下拉旁点「＋ 字体」上传本地字体（TTF / OTF / WOFF / WOFF2，最大 50 MB）。上传后自动应用到当前组件，并出现在所有字体下拉里；OBS 叠加页会自动重载加载新字体。'),
       customFontsChips,
     ),
   );
@@ -680,7 +680,7 @@ export function createAppearanceView() {
     const targetKey = fontTargetKey && defs.has(fontTargetKey) ? fontTargetKey : (defs.has('fontFamily') ? 'fontFamily' : null);
     fontBusy = true;
     try {
-      if (file.size > 15 * 1024 * 1024) throw new Error('字体文件过大（上限 15 MB）');
+      if (file.size > 50 * 1024 * 1024) throw new Error('字体文件过大（上限 50 MB）');
       const dataBase64 = await readFileBase64(file);
       if (Object.keys(pendingParams).length || pendingCss !== undefined) await flushNow();
       const res = await api('/api/fonts', { method: 'POST', body: { filename: file.name, dataBase64 } });

@@ -18,6 +18,7 @@ native/SmtcBridge/.staging/
 # 测试 / 临时产物
 test/fixtures/data-*/
 screenshots/_*
+screenshots/e2e-failure.png
 scripts/_*
 *.tmp
 *.bak

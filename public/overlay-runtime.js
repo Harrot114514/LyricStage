@@ -144,6 +144,7 @@
   var customCss = '';
   var paramSchema = null;
   var stageEl = null;
+  var scaleObserver = null;
   var stageScale = 1;
   var ws = null;
   var wsAttempts = 0;
@@ -1478,6 +1479,22 @@
         scheduleViewportReport();
       } catch (e) { /* ignore */ }
     });
+    /* 预览 iframe 可能在尺寸尚未稳定（隐藏/刚插入 DOM）时初始化，导致缩放停在 1；
+     * 用 ResizeObserver + 下一帧 + load 再校正一次，保证后台隐藏的预览切出来也能正确等比缩放。 */
+    try {
+      if (typeof ResizeObserver !== 'undefined') {
+        if (!scaleObserver) {
+          scaleObserver = new ResizeObserver(function () {
+            try { applyStageScale(); } catch (e) { /* ignore */ }
+          });
+        }
+        scaleObserver.observe(root);
+      }
+    } catch (e) { /* ignore */ }
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { try { applyStageScale(); } catch (e) { /* ignore */ } });
+    }
+    window.addEventListener('load', function () { try { applyStageScale(); } catch (e) { /* ignore */ } });
 
     applyParams();
     applyCustomCss();

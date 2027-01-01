@@ -839,7 +839,7 @@ async function handleFontFile(file) {
   dom.fontFile.disabled = true;
   setSaveState('saving', '正在读取字体…');
   try {
-    if (file.size > 15 * 1024 * 1024) throw new Error('字体文件过大（上限 15 MB）');
+    if (file.size > 50 * 1024 * 1024) throw new Error('字体文件过大（上限 50 MB）');
     const b64 = await readFileBase64(file);
     const res = await api('/api/fonts', { method: 'POST', body: { filename: file.name, dataBase64: b64 } });
     refreshFontState(res.fonts);

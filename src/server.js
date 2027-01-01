@@ -124,7 +124,8 @@ async function startServer(options = {}) {
   const adminUrl = () => `http://127.0.0.1:${listenPort}/admin/`;
   const liteUrl = () => `http://127.0.0.1:${listenPort}/lite/`;
   const FONT_EXTS = new Set(['.ttf', '.otf', '.woff', '.woff2']);
-  const MAX_FONT_BYTES = 15 * 1024 * 1024;
+  /* 中文 TTF/OTF 常见 15–30 MB（如小赖字体 21 MB），上限放宽到 50 MB。 */
+  const MAX_FONT_BYTES = 50 * 1024 * 1024;
 
   function customFontsPublic() {
     const list = Array.isArray(configStore.config.customFonts) ? configStore.config.customFonts : [];
@@ -287,7 +288,7 @@ ${stageHtml}
     next();
   });
 
-  app.use(express.json({ limit: '70mb', type: ['application/json', 'application/*+json'] }));
+  app.use(express.json({ limit: '100mb', type: ['application/json', 'application/*+json'] }));
 
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -556,7 +557,7 @@ ${stageHtml}
       throw new ControllerError('字体文件数据无效', 400);
     }
     if (buffer.length < 16) throw new ControllerError('字体文件无效或为空', 400);
-    if (buffer.length > MAX_FONT_BYTES) throw new ControllerError('字体文件过大（上限 15 MB）', 400);
+    if (buffer.length > MAX_FONT_BYTES) throw new ControllerError('字体文件过大（上限 50 MB）', 400);
     const head = buffer.subarray(0, 4).toString('latin1');
     const magicOk = ext === '.woff2' ? head === 'wOF2'
       : ext === '.woff' ? head === 'wOFF'
