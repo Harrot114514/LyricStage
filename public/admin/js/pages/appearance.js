@@ -49,6 +49,8 @@ export function createAppearanceView() {
   let epoch = 0;
   let groupDrag = false;
   let dragState = null;
+  let fontTargetKey = null;
+  let fontBusy = false;
 
   // offset
   let shownOffset = 0;
@@ -216,6 +218,33 @@ export function createAppearanceView() {
     ),
   );
 
+  // custom fonts（上传 / 列表 / 删除；字体选项本身由 /api/bootstrap 的皮肤参数提供）
+  const customFontsChips = el('div', { class: 'custom-fonts__chips' });
+  const customFontsCount = el('span', { class: 'custom-fonts__count' }, '0');
+  const customFontsDetails = el('details', { class: 'custom-css custom-fonts' },
+    el('summary', { class: 'custom-css__summary' },
+      el('span', { class: 'custom-css__summary-left' }, slabel('Fonts', 'Custom Fonts', '自定义字体')),
+      el('span', { class: 'custom-css__summary-right' }, customFontsCount, icon('chevron-down', 'custom-css__chevron')),
+    ),
+    el('div', { class: 'custom-css__body' },
+      el('p', { class: 'field__help' }, '在任意字体下拉旁点「＋ 字体」上传本地字体（TTF / OTF / WOFF / WOFF2，最大 15 MB）。上传后自动应用到当前组件，并出现在所有字体下拉里；OBS 叠加页会自动重载加载新字体。'),
+      customFontsChips,
+    ),
+  );
+  const fontInput = el('input', {
+    id: 'ap-font-file',
+    type: 'file',
+    accept: '.ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2',
+    'aria-hidden': 'true',
+    tabindex: '-1',
+  });
+  fontInput.hidden = true;
+  fontInput.addEventListener('change', () => {
+    const file = fontInput.files && fontInput.files[0];
+    fontInput.value = '';
+    if (file) handleFontFile(file).catch(() => {});
+  });
+
   const paramsPanel = el('section', { class: 'appearance-panel panel', 'aria-label': '外观参数' },
     el('div', { class: 'params-head' },
       el('div', { class: 'params-skin' },
@@ -225,11 +254,11 @@ export function createAppearanceView() {
       paramsHeadRight,
     ),
     groupNav,
-    el('div', { class: 'params-body' }, groupsHost, customCssDetails),
+    el('div', { class: 'params-body' }, groupsHost, customFontsDetails, customCssDetails),
   );
 
   const grid = el('div', { class: 'appearance-grid' }, previewRail, paramsPanel);
-  append(root, [head, grid]);
+  append(root, [head, grid, fontInput]);
 
   /* =============================================================== skin load */
 
@@ -279,6 +308,7 @@ export function createAppearanceView() {
     setText(previewSkinChip, `${target.name || target.id}`);
     previewSkinChip.title = `当前预览皮肤：${target.name || target.id}`;
     updateHeadBadge();
+    renderCustomFonts();
 
     buildParams();
     refreshPreviewTools();
@@ -581,7 +611,96 @@ export function createAppearanceView() {
       base.sync(v);
       applyPreview(v);
     };
-    return { el: el('div', { class: 'font-control' }, base.el, preview), sync };
+    const addBtn = el('button', {
+      class: 'font-add', type: 'button',
+      title: '添加本地字体文件（TTF / OTF / WOFF / WOFF2）',
+      'aria-label': `为${def.label || def.key}添加本地字体`,
+    }, '＋ 字体');
+    addBtn.addEventListener('click', () => {
+      fontTargetKey = def.key;
+      fontInput.value = '';
+      fontInput.click();
+    });
+    const row = el('div', { class: 'font-row' }, base.el, addBtn);
+    return { el: el('div', { class: 'font-control' }, row, preview), sync };
+  }
+
+  function readFileBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || '').replace(/^data:[^;]+;base64,/, ''));
+      reader.onerror = () => reject(new Error('读取字体文件失败'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderCustomFonts() {
+    if (!customFontsChips) return;
+    clear(customFontsChips);
+    const fonts = Array.isArray(store.boot?.fonts) ? store.boot.fonts : [];
+    if (customFontsCount) customFontsCount.textContent = String(fonts.length);
+    if (fonts.length) customFontsDetails.open = true;
+    if (!fonts.length) {
+      customFontsChips.append(el('span', { class: 'custom-fonts__empty' }, '还没有自定义字体。点任意字体下拉旁的「＋ 字体」上传。'));
+      return;
+    }
+    for (const f of fonts) {
+      const chip = el('span', { class: 'font-chip' }, el('span', { class: 'font-chip__name' }, f.name || f.fileName || '自定义字体'));
+      const remove = el('button', {
+        class: 'font-chip__remove', type: 'button',
+        title: `删除字体「${f.name || ''}」`,
+        'aria-label': `删除自定义字体 ${f.name || ''}`,
+      }, '×');
+      remove.addEventListener('click', () => { removeCustomFont(f).catch(() => {}); });
+      chip.append(remove);
+      customFontsChips.append(chip);
+    }
+  }
+
+  async function handleFontFile(file) {
+    if (!file || fontBusy) return;
+    const targetKey = fontTargetKey && defs.has(fontTargetKey) ? fontTargetKey : (defs.has('fontFamily') ? 'fontFamily' : null);
+    fontBusy = true;
+    try {
+      if (file.size > 15 * 1024 * 1024) throw new Error('字体文件过大（上限 15 MB）');
+      const dataBase64 = await readFileBase64(file);
+      if (Object.keys(pendingParams).length || pendingCss !== undefined) await flushNow();
+      const res = await api('/api/fonts', { method: 'POST', body: { filename: file.name, dataBase64 } });
+      await refreshBootstrap({ silent: true });
+      // bootstrap 在字体选项变化时会自动 loadSkin；这里兜底确保控件已带新字体选项。
+      if (skinId && targetKey && !defs.get(targetKey)?.options?.some((o) => o.value === res?.font?.value)) loadSkin(skinId);
+      renderCustomFonts();
+      const newValue = res?.font?.value;
+      if (targetKey && newValue) {
+        const def = defs.get(targetKey);
+        if (def) {
+          onParamInput(def, newValue);
+          controls.get(targetKey)?.sync?.(newValue);
+        }
+      }
+      toast(`已添加字体「${res?.font?.name || file.name}」${targetKey ? '并应用到当前组件' : ''}`, 'success', { duration: 3200 });
+    } catch (err) {
+      toast(errorMessage(err, '字体添加失败'), 'error');
+    } finally {
+      fontBusy = false;
+    }
+  }
+
+  async function removeCustomFont(font) {
+    if (!font || fontBusy) return;
+    fontBusy = true;
+    try {
+      if (Object.keys(pendingParams).length || pendingCss !== undefined) await flushNow();
+      await api(`/api/fonts/${encodeURIComponent(font.id)}`, { method: 'DELETE' });
+      await refreshBootstrap({ silent: true });
+      renderCustomFonts();
+      if (skinId) loadSkin(skinId);
+      toast(`已删除字体「${font.name || ''}」`, 'success', { duration: 2600 });
+    } catch (err) {
+      toast(errorMessage(err, '删除字体失败'), 'error');
+    } finally {
+      fontBusy = false;
+    }
   }
 
   function makeToggleControl(def, initial) {
@@ -1378,6 +1497,7 @@ export function createAppearanceView() {
     if (pendingCss === undefined && !cssDirty) syncCssFromServer();
     updateCssState();
     updatePreviewRes();
+    renderCustomFonts();
   });
 
   /* =============================================================== lifecycle */

@@ -1145,6 +1145,29 @@ async function run() {
   }, { timeout: 8000, label: '高级控制台 ↺ 恢复舞台 2560×1440 并换算回原值' });
   step('高级控制台：舞台宽高手填/↺ 自动等比换算字号与位置，分辨率标签同步');
 
+  // 高级控制台也能上传/删除自定义字体（与极简页一致）
+  if ((await page.locator('.font-add').count()) < 3) throw new Error('高级控制台缺少字体上传按钮');
+  if ((await page.locator('.custom-fonts').count()) < 1) throw new Error('高级控制台缺少自定义字体区域');
+  const adminFontPath = path.join(ROOT, 'public', 'fonts', 'manrope', 'manrope-latin-wght-normal.woff2');
+  await page.locator('.font-add[aria-label="为歌词字体添加本地字体"]').click();
+  await page.locator('#ap-font-file').setInputFiles(adminFontPath);
+  await waitFor(async () => (await api('GET', '/api/fonts')).fonts.length === 1, { timeout: 8000, label: '高级控制台上传自定义字体' });
+  await waitFor(async () => String((await api('GET', '/api/bootstrap')).skins.find((s) => s.id === 'pure').settings.params.fontFamily || '').includes('LSUser-'), {
+    timeout: 8000,
+    label: '高级控制台应用新字体到歌词',
+  });
+  await waitFor(async () => (await page.locator('.custom-fonts .font-chip').count()) === 1, { timeout: 5000, label: '高级控制台自定义字体列表出现新字体' });
+  if ((await page.locator('.custom-fonts').getAttribute('open')) === null) throw new Error('新增字体后自定义字体列表未展开');
+  if (!(await page.locator('#ap-fontFamily').inputValue()).includes('LSUser-')) throw new Error('高级控制台字体下拉未选中新字体');
+  await page.locator('.custom-fonts .font-chip__remove').first().click();
+  await waitFor(async () => (await api('GET', '/api/fonts')).fonts.length === 0, { timeout: 8000, label: '高级控制台删除自定义字体' });
+  await waitFor(async () => !String((await api('GET', '/api/bootstrap')).skins.find((s) => s.id === 'pure').settings.params.fontFamily || '').includes('LSUser-'), {
+    timeout: 8000,
+    label: '删除字体后回退默认字体',
+  });
+  await waitFor(async () => (await page.locator('.custom-fonts .font-chip').count()) === 0, { timeout: 5000, label: '高级控制台字体列表清空' });
+  step('高级控制台：字体下拉旁「＋ 字体」上传并自动应用，自定义字体列表可删除并回退');
+
   const adminRelevantErrors = pageErrors.filter((e) => !/favicon|ERR_ABORTED|Failed to load resource: the server responded with a status of 404/i.test(e));
   if (adminRelevantErrors.length) throw new Error(`高级控制台脚本错误：${adminRelevantErrors.join(' | ')}`);
 
