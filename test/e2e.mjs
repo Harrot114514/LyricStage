@@ -831,6 +831,34 @@ async function run() {
   if ((await lite.locator('#lite-posTitleX-num').inputValue()) !== '1280') throw new Error('标题 X 恢复默认后数字框未同步');
   step('每个数值字段都能单独点 ↺ 恢复默认：字号、X/Y、舞台像素、整体位置等');
 
+  // 颜色字段也能单独 ↺ 恢复默认（极简页）
+  await lite.evaluate(() => {
+    const el = document.querySelector('#lite-titleColor');
+    el.value = '#ff0000';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await waitFor(async () => (await api('GET', '/api/bootstrap')).skins.find((s) => s.id === 'pure').settings.params.titleColor === '#ff0000', {
+    timeout: 5000,
+    label: '极简页标题颜色改为 #ff0000',
+  });
+  await waitFor(async () => {
+    try {
+      return (await liteFrame.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--titleColor').trim().toLowerCase())) === '#ff0000';
+    } catch { return false; }
+  }, { label: '标题颜色实时预览' });
+  await lite.locator('#reset-titleColor').click();
+  await waitFor(async () => (await api('GET', '/api/bootstrap')).skins.find((s) => s.id === 'pure').settings.params.titleColor === '#f7f3e8', {
+    timeout: 5000,
+    label: '标题颜色 ↺ 恢复默认 #f7f3e8',
+  });
+  await waitFor(async () => {
+    try {
+      return (await liteFrame.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--titleColor').trim().toLowerCase())) === '#f7f3e8';
+    } catch { return false; }
+  }, { label: '恢复默认标题颜色后预览生效' });
+  if ((await lite.locator('#lite-titleColor').inputValue()).toLowerCase() !== '#f7f3e8') throw new Error('标题颜色恢复默认后颜色选择器未同步');
+  step('颜色字段也能单独点 ↺ 恢复默认：标题颜色回到 #F7F3E8，预览立即生效');
+
   // 默认位置按当前对齐方式：左对齐 → 左边缘（187），居中 → 中心（1280）
   await lite.locator('.tabs__btn[data-tab="layout"]').click();
   await lite.locator('.tab-panel[data-tab="layout"] .seg__btn').nth(1).click();
@@ -1167,6 +1195,27 @@ async function run() {
   });
   await waitFor(async () => (await page.locator('.custom-fonts .font-chip').count()) === 0, { timeout: 5000, label: '高级控制台字体列表清空' });
   step('高级控制台：字体下拉旁「＋ 字体」上传并自动应用，自定义字体列表可删除并回退');
+
+  // 颜色字段 ↺ 恢复默认（高级控制台）
+  await page.locator('input[aria-label="标题颜色 十六进制颜色"]').fill('#ff0000');
+  await waitFor(async () => (await api('GET', '/api/bootstrap')).skins.find((s) => s.id === 'pure').settings.params.titleColor === '#ff0000', {
+    timeout: 6000,
+    label: '高级控制台标题颜色改为 #ff0000',
+  });
+  await page.locator('.param-reset[data-reset="titleColor"]').click();
+  await waitFor(async () => (await api('GET', '/api/bootstrap')).skins.find((s) => s.id === 'pure').settings.params.titleColor === '#f7f3e8', {
+    timeout: 6000,
+    label: '高级控制台标题颜色 ↺ 恢复默认 #f7f3e8',
+  });
+  await waitFor(async () => {
+    try {
+      return (await adminFrame().evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--titleColor').trim().toLowerCase())) === '#f7f3e8';
+    } catch { return false; }
+  }, { timeout: 6000, label: '高级控制台恢复默认标题颜色后预览生效' });
+  if ((await page.locator('input[aria-label="标题颜色 十六进制颜色"]').inputValue()).toUpperCase() !== '#F7F3E8') {
+    throw new Error('高级控制台标题颜色恢复默认后颜色输入框未同步');
+  }
+  step('高级控制台：颜色字段也有 ↺，一键恢复默认颜色并实时预览');
 
   const adminRelevantErrors = pageErrors.filter((e) => !/favicon|ERR_ABORTED|Failed to load resource: the server responded with a status of 404/i.test(e));
   if (adminRelevantErrors.length) throw new Error(`高级控制台脚本错误：${adminRelevantErrors.join(' | ')}`);

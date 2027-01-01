@@ -360,7 +360,25 @@ export function createAppearanceView() {
       const base = Number(def.default);
       return Number.isFinite(base) ? Math.round(base * (sw / 2560)) : base;
     }
-    return Number(def.default);
+    return def.default;
+  }
+
+  /* 颜色等非数值字段的单字段 ↺：恢复成当前皮肤默认值，只影响该字段。 */
+  function makeParamReset(def) {
+    const b = el('button', {
+      class: 'param-reset', type: 'button', 'data-reset': def.key,
+      title: `恢复默认值：${def.label || def.key}`,
+      'aria-label': `恢复默认值：${def.label || def.key}`,
+    }, '↺');
+    b.addEventListener('click', () => {
+      const v = defaultParamValue(def);
+      if (v === undefined || v === null) return;
+      setPreviewVar(def.key, v);
+      controls.get(def.key)?.sync?.(v);
+      onParamInput(def, v);
+      toast(`${def.label || def.key} 已恢复默认`, 'info', { duration: 1800 });
+    });
+    return b;
   }
 
   /* 改舞台宽/高时，按同一比例缩放依赖它的字号、位置与整体偏移（与极简页一致）。 */
@@ -780,7 +798,7 @@ export function createAppearanceView() {
           labelFor
             ? el('label', { class: 'param-label', for: labelFor }, def.label || def.key)
             : el('span', { class: 'param-label' }, def.label || def.key),
-          def.type === 'toggle' ? control.el : (def.type === 'range' || def.type === 'color' ? (def.type === 'range' ? control.el : null) : null),
+          def.type === 'toggle' ? control.el : (def.type === 'range' ? control.el : (def.type === 'color' ? makeParamReset(def) : null)),
         );
     const field = el('div', { class: cx('param-field', isWide && 'param-field--wide', `param-field--${def.type || 'text'}`) },
           top,

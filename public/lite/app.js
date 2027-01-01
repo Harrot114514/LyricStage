@@ -180,7 +180,7 @@ function defaultParamValue(key) {
     const base = Number(def?.default);
     return Number.isFinite(base) ? Math.round(base * (sw / 2560)) : base;
   }
-  return Number(def?.default);
+  return def?.default;
 }
 
 function showToast(message, ms = 2400) {
@@ -427,9 +427,11 @@ function buildField(def, isWide) {
     const hex = addEl('span', 'color-wrap__hex', init.toUpperCase());
     input.addEventListener('input', () => {
       hex.textContent = input.value.toUpperCase();
+      previewSetParam(key, input.value);
       queueParam(key, input.value);
     });
     wrap.append(input, hex);
+    head.append(makeFieldReset(def, labelText));
     field.append(head, wrap);
     app.syncing.set(key, (v) => {
       const val = /^#[0-9a-fA-F]{6}$/.test(String(v)) ? String(v).toLowerCase() : '#ffffff';
@@ -662,7 +664,7 @@ function resetParamToDefault(key) {
     }
   } else {
     previewSetParam(key, v);
-    if (Number(app.params[key]) !== Number(v)) queueParam(key, v);
+    if (String(app.params[key]) !== String(v)) queueParam(key, v);
     syncControls();
     renderStageHint();
   }
