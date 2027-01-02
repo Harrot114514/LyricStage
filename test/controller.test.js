@@ -108,6 +108,7 @@ function makeController(overrides = {}) {
     smtcSource: smtc,
     pluginManager: overrides.pluginManager || null,
     logger: makeLogger(),
+    ...(overrides.controllerOptions || {}),
   });
   return { controller, store, smtc, lyrics, dir };
 }
@@ -211,6 +212,7 @@ test('自动捕获：音乐应用窗口兜底优先于浏览器 SMTC，随后 SM
   assert.equal(state.nowPlaying.positionMs, 12345);
   assert.equal(state.nowPlaying.durationMs, 255000);
   assert.equal(state.sources.smtc.fallbackActive, false);
+  assert.equal(lyrics.calls.length, 1, '同一首歌从窗口兜底升级到 SMTC 不应重新取词');
   // 歌词回填时长给 SMTC 桥
   assert.equal(smtc.durations.length, 1);
   assert.equal(smtc.durations[0].durationMs, 200000);
@@ -277,6 +279,174 @@ test('自动捕获：旧请求晚到不会覆盖新曲目歌词', async (t) => {
   const s = controller.getState();
   assert.equal(s.nowPlaying.track.title, '快歌');
   assert.equal(s.lyrics.lines[0].text, '快歌 · 第一句');
+});
+
+test('自动捕获：同曲换源时进行中的歌词请求仍会生效（窗口 → SMTC）', async (t) => {
+  let releaseFirst;
+  const firstGate = new Promise((resolve) => { releaseFirst = resolve; });
+  const lyrics = new FakeLyrics();
+  const original = lyrics.resolveImpl;
+  lyrics.resolveImpl = async (track) => {
+    if (track.title === '慢歌') {
+      await firstGate;
+      return {
+        provider: 'netease', providerName: '网易云音乐', id: 'slow', title: '慢歌', artist: 'A/B', album: '', albumArt: '', durationMs: 10000,
+        lines: [{ timeMs: 0, text: '慢歌的歌词', translation: '', romaji: '' }], synced: true, instrumental: false,
+      };
+    }
+    return original(track);
+  };
+  // 窗口标题歌手写「A / B」，SMTC 只报「A」：仍应识别为同一首歌。
+  const smtc = new FakeSmtc({ available: true, status: 'running', sessions: [], windowSessions: [neWindow('慢歌', 'A / B')] });
+  const { controller } = makeController({ smtc, lyrics });
+  t.after(() => controller.stop());
+  await controller.start();
+  await waitFor(() => controller.getState().lyrics.status === 'loading');
+  smtc.setSnapshot({
+    available: true, status: 'running',
+    sessions: [{ ...neSmtc('慢歌', 'A'), status: 'paused', positionMs: 12345, durationMs: 10000 }],
+    windowSessions: [neWindow('慢歌', 'A / B')],
+  });
+  await waitFor(() => controller.getState().nowPlaying.track?.key.startsWith('smtc:'));
+  assert.equal(controller.getState().lyrics.status, 'loading', '同曲换源不应把进行中的请求丢掉');
+  releaseFirst();
+  const s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.lyrics.status === 'ready' && cur.lyrics.lines[0]?.text === '慢歌的歌词' ? cur : null;
+  });
+  assert.equal(lyrics.calls.length, 1);
+  assert.equal(s.nowPlaying.track.key.startsWith('smtc:'), true);
+  assert.equal(s.lyrics.locked, false);
+});
+
+test('网易云暂停：内存失效时继续停在窗口 + 最后真实进度，不换 key、不重取歌词', async (t) => {
+  const smtc = new FakeSmtc({
+    available: true,
+    status: 'running',
+    sessions: [edgeSession(), { ...neSmtc(), status: 'paused', positionMs: 99999, timelineValid: false, positionSource: 'estimated' }],
+    windowSessions: [neMemoryWindow(30500, 'playing')],
+    neteaseMemory: { available: true, rawSeconds: 30.5, positionMs: 30500, memoryPlaying: true, memoryStatus: 'playing', reason: null, updatedAt: Date.now() },
+  });
+  const lyrics = new FakeLyrics();
+  const { controller } = makeController({ smtc, lyrics });
+  t.after(() => controller.stop());
+  await controller.start();
+  let s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.nowPlaying.track?.title === 'Lemon' && cur.lyrics.status === 'ready' ? cur : null;
+  });
+  const keyBefore = s.nowPlaying.track.key;
+  assert.equal(keyBefore.startsWith('window:cloudmusic.exe:'), true);
+  assert.equal(lyrics.calls.length, 1);
+
+  // 暂停：内存读数变成 -1，但同应用的 paused SMTC 会话仍在。
+  smtc.setSnapshot({
+    available: true, status: 'running',
+    sessions: [edgeSession(), { ...neSmtc(), status: 'paused', positionMs: 99999, timelineValid: false, positionSource: 'estimated' }],
+    windowSessions: [neWindow('Lemon', '米津玄師')],
+    neteaseMemory: { available: false, rawSeconds: -1, positionMs: 0, memoryPlaying: false, memoryStatus: null, reason: 'raw_negative', updatedAt: Date.now() },
+  });
+  s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.nowPlaying.status === 'paused' && cur.nowPlaying.positionSource === 'window' ? cur : null;
+  });
+  assert.equal(s.nowPlaying.track.key, keyBefore, '暂停时不应从 window: 切到 smtc:');
+  assert.equal(s.nowPlaying.positionMs, 30500, '应冻结在内存最后真实位置，而不是 SMTC 的估算位置');
+  await new Promise((r) => setTimeout(r, 160));
+  assert.equal(controller.getState().nowPlaying.positionMs, 30500, '暂停期间不应伪造前进');
+  assert.equal(controller.getState().lyrics.status, 'ready');
+  assert.equal(controller.getState().lyrics.lines[0].text, 'Lemon · 第一句');
+  assert.equal(lyrics.calls.length, 1, '暂停换源不应重新取词');
+  assert.equal(controller.getState().sources.smtc.fallbackActive, true);
+  assert.equal(controller.getState().sources.smtc.memoryActive, false);
+
+  // 恢复：内存时间轴重新可用，key 仍是 window: 且歌词不重取。
+  smtc.setSnapshot({
+    available: true, status: 'running',
+    sessions: [edgeSession(), { ...neSmtc(), status: 'paused', positionMs: 99999, timelineValid: false, positionSource: 'estimated' }],
+    windowSessions: [neMemoryWindow(32000, 'playing')],
+    neteaseMemory: { available: true, rawSeconds: 32, positionMs: 32000, memoryPlaying: true, memoryStatus: 'playing', reason: null, updatedAt: Date.now() },
+  });
+  s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.nowPlaying.status === 'playing' && cur.nowPlaying.positionSource === 'netease-memory' ? cur : null;
+  });
+  assert.equal(s.nowPlaying.positionMs, 32000);
+  assert.equal(s.nowPlaying.track.key, keyBefore);
+  assert.equal(lyrics.calls.length, 1);
+  assert.equal(s.lyrics.status, 'ready');
+});
+
+test('自动捕获：暂停后所有来源消失时保留最后曲目与歌词，播放器关闭后回到 idle', async (t) => {
+  const smtc = new FakeSmtc({
+    available: true, status: 'running',
+    sessions: [{ ...neSmtc(), status: 'paused', positionMs: 12345 }],
+    windowSessions: [],
+    neteaseMemory: { available: false, rawSeconds: -1, positionMs: 0, memoryPlaying: false, memoryStatus: null, reason: 'raw_negative', updatedAt: Date.now() },
+  });
+  const lyrics = new FakeLyrics();
+  const { controller } = makeController({ smtc, lyrics, controllerOptions: { autoHoldGraceMs: 150, autoHoldPausedMs: 200 } });
+  t.after(() => controller.stop());
+  await controller.start();
+  let s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.nowPlaying.status === 'paused' && cur.lyrics.status === 'ready' ? cur : null;
+  });
+  const keyBefore = s.nowPlaying.track.key;
+  const posBefore = s.nowPlaying.positionMs;
+  assert.equal(lyrics.calls.length, 1);
+
+  // 暂停时 SMTC 会话和窗口都消失，但网易云进程还在（raw_negative 说明读到了进程内存）。
+  smtc.setSnapshot({
+    available: true, status: 'running', sessions: [], windowSessions: [],
+    neteaseMemory: { available: false, rawSeconds: -1, positionMs: 0, memoryPlaying: false, memoryStatus: null, reason: 'raw_negative', updatedAt: Date.now() },
+  });
+  await new Promise((r) => setTimeout(r, 300));
+  s = controller.getState();
+  assert.equal(s.nowPlaying.track?.key, keyBefore, '暂停时来源短暂消失不应清空曲目');
+  assert.equal(s.nowPlaying.status, 'paused');
+  assert.equal(s.nowPlaying.positionMs, posBefore);
+  assert.equal(s.lyrics.status, 'ready');
+  assert.equal(s.lyrics.lines[0].text, 'Lemon · 第一句');
+  assert.equal(lyrics.calls.length, 1);
+
+  // 关闭网易云：进程不在了，过了宽限时间后回到 idle（歌词也清空）。
+  smtc.setSnapshot({
+    available: true, status: 'running', sessions: [], windowSessions: [],
+    neteaseMemory: { available: false, rawSeconds: null, positionMs: 0, memoryPlaying: false, memoryStatus: null, reason: 'cloudmusic_not_running', updatedAt: Date.now() },
+  });
+  await waitFor(() => controller.getState().nowPlaying.track === null, { timeout: 2500 });
+  await waitFor(() => controller.getState().lyrics.status === 'idle', { timeout: 2500 });
+});
+
+test('自动捕获：播放中所有来源消失时保留宽限后回到 idle', async (t) => {
+  const smtc = new FakeSmtc({ available: true, status: 'running', sessions: [neSmtc()], windowSessions: [], neteaseMemory: { available: false, rawSeconds: -1, reason: 'raw_negative', updatedAt: Date.now() } });
+  const lyrics = new FakeLyrics();
+  const { controller } = makeController({ smtc, lyrics, controllerOptions: { autoHoldGraceMs: 220, autoHoldPausedMs: 1000 } });
+  t.after(() => controller.stop());
+  await controller.start();
+  let s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.nowPlaying.status === 'playing' && cur.lyrics.status === 'ready' ? cur : null;
+  });
+  const keyBefore = s.nowPlaying.track.key;
+
+  // 桥短暂空帧 / 窗口扫描空帧：先保留最后曲目，不立刻变 no-track。
+  smtc.setSnapshot({
+    available: true, status: 'running', sessions: [], windowSessions: [],
+    neteaseMemory: { available: false, rawSeconds: -1, reason: 'raw_negative', updatedAt: Date.now() },
+  });
+  s = controller.getState();
+  assert.equal(s.nowPlaying.track?.key, keyBefore, '来源短暂消失应先保留最后曲目');
+  assert.equal(s.nowPlaying.status, 'paused');
+  assert.equal(s.lyrics.status, 'ready');
+  assert.equal(lyrics.calls.length, 1);
+
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(controller.getState().nowPlaying.track?.key, keyBefore, '宽限期内仍保留');
+  await waitFor(() => controller.getState().nowPlaying.track === null, { timeout: 2500 });
+  await waitFor(() => controller.getState().lyrics.status === 'idle', { timeout: 2500 });
+  assert.equal(lyrics.calls.length, 1);
 });
 
 test('网易云内存时间轴：真实进度、暂停冻结、seek、内存失效时冻结而不伪造前进', async (t) => {
@@ -387,6 +557,40 @@ test('歌词覆盖：手动锁定会被记住，取消后回退自动匹配；�
   assert.equal(store.config.lyricOverrides[key], undefined);
   assert.equal(controller.getState().lyrics.locked, false);
   assert.equal(controller.getState().lyrics.offsetMs, 350);
+});
+
+test('自动捕获：同曲换源时手动锁定的歌词和覆盖配置跟随迁移', async (t) => {
+  const smtc = new FakeSmtc({ available: true, status: 'running', sessions: [], windowSessions: [neWindow('Lemon', '米津玄師')] });
+  const lyrics = new FakeLyrics();
+  const { controller, store } = makeController({ smtc, lyrics });
+  t.after(() => controller.stop());
+  await controller.start();
+  await waitFor(() => controller.getState().lyrics.status === 'ready');
+  const windowKey = controller.getState().nowPlaying.track.key;
+  await controller.selectLyric('netease', '999');
+  assert.equal(controller.getState().lyrics.locked, true);
+  assert.deepEqual(store.config.lyricOverrides[windowKey], { provider: 'netease', id: '999' });
+
+  smtc.setSnapshot({ available: true, status: 'running', sessions: [neSmtc()], windowSessions: [neWindow()] });
+  let s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.nowPlaying.track?.key.startsWith('smtc:') ? cur : null;
+  });
+  const smtcKey = s.nowPlaying.track.key;
+  assert.equal(s.lyrics.status, 'ready');
+  assert.equal(s.lyrics.locked, true);
+  assert.equal(s.lyrics.lines[0].text, '手动第一句');
+  assert.equal(store.config.lyricOverrides[windowKey], undefined, '旧 key 的覆盖应迁移走');
+  assert.deepEqual(store.config.lyricOverrides[smtcKey], { provider: 'netease', id: '999' });
+  assert.equal(lyrics.fetchCalls.length, 1, '同曲换源不应重新抓取锁定歌词');
+
+  await controller.clearOverride();
+  s = await waitFor(() => {
+    const cur = controller.getState();
+    return cur.lyrics.status === 'ready' && cur.lyrics.locked === false ? cur : null;
+  });
+  assert.equal(s.lyrics.lines[0].text, 'Lemon · 第一句');
+  assert.equal(store.config.lyricOverrides[smtcKey], undefined);
 });
 
 test('本地 LRC：没有当前歌曲时载入点歌台；有当前歌曲时可覆盖当前歌词', async (t) => {

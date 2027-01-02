@@ -164,19 +164,27 @@ async function run() {
       return txt && txt.trim().length > 0;
     } catch { return false; }
   }, { timeout: 12000, label: '预览出现歌词文本' });
-  const previewInfo = await frame.evaluate(() => {
-    const stage = document.querySelector('#ls-stage');
-    const r = stage.getBoundingClientRect();
-    return {
-      skin: document.documentElement.getAttribute('data-skin'),
-      title: document.querySelector('[data-lyric="title"]')?.textContent,
-      current: document.querySelector('[data-lyric="current"]')?.textContent,
-      stageW: Math.round(r.width), stageH: Math.round(r.height),
-      viewportW: innerWidth, viewportH: innerHeight,
-      bodyBg: getComputedStyle(document.body).backgroundColor,
-      scrollW: document.documentElement.scrollWidth,
-    };
-  });
+  let previewInfo = null;
+  await waitFor(async () => {
+    try {
+      const info = await frame.evaluate(() => {
+        const stage = document.querySelector('#ls-stage');
+        const r = stage.getBoundingClientRect();
+        return {
+          skin: document.documentElement.getAttribute('data-skin'),
+          title: document.querySelector('[data-lyric="title"]')?.textContent,
+          current: document.querySelector('[data-lyric="current"]')?.textContent,
+          stageW: Math.round(r.width), stageH: Math.round(r.height),
+          viewportW: innerWidth, viewportH: innerHeight,
+          bodyBg: getComputedStyle(document.body).backgroundColor,
+          scrollW: document.documentElement.scrollWidth,
+        };
+      });
+      if (Math.abs(info.stageW - info.viewportW) > 2 || Math.abs(info.stageH - info.viewportH) > 2) return false;
+      previewInfo = info;
+      return true;
+    } catch { return false; }
+  }, { timeout: 5000, label: '预览舞台等比缩放就绪' });
   if (previewInfo.skin !== 'aurora') throw new Error(`预览皮肤异常：${previewInfo.skin}`);
   if (previewInfo.title !== '星河入梦') throw new Error(`预览曲目异常：${previewInfo.title}`);
   if (!previewInfo.current || !previewInfo.current.trim()) throw new Error('预览当前歌词为空');
@@ -462,6 +470,48 @@ async function run() {
   if (!pureInfo.hasTime) throw new Error('纯歌词默认应显示进度线');
   if (pureInfo.stageW < 600) throw new Error(`极简页预览缩放异常：${pureInfo.stageW}`);
   step('纯歌词默认显示标题、歌手、当前歌词与细进度线（无封面/卡片）');
+
+  // 默认主题的占位状态可见性：取词中/未找到/出错时不能整屏清空，只有无曲目才全部隐藏
+  const placeholderVis = await liteFrame.evaluate(() => {
+    const root = document.documentElement;
+    const prev = root.getAttribute('data-placeholder');
+    // 预览 iframe 的 ls-preview-perf 会给所有元素加 0.001s 全属性过渡，
+    // 同步读取会拿到过渡前的值；测最终样式时先临时关掉过渡。
+    const noTrans = document.createElement('style');
+    noTrans.textContent = ':root, :root * { transition: none !important; }';
+    document.head.appendChild(noTrans);
+    const names = ['title', 'artist', 'current', 'translation', 'progress'];
+    const read = () => Object.fromEntries(names.map((name) => {
+      const el = document.querySelector(`.pure__slot--${name}`);
+      return [name, el ? getComputedStyle(el).visibility : 'missing'];
+    }));
+    const out = { normal: read(), states: {} };
+    for (const ph of ['loading', 'missing', 'error', 'no-track']) {
+      root.setAttribute('data-placeholder', ph);
+      out.states[ph] = read();
+    }
+    if (prev === null) root.removeAttribute('data-placeholder');
+    else root.setAttribute('data-placeholder', prev);
+    noTrans.remove();
+    return out;
+  });
+  if (placeholderVis.normal.title !== 'visible' || placeholderVis.normal.current !== 'visible') {
+    throw new Error(`纯歌词正常播放时应显示标题和歌词：${JSON.stringify(placeholderVis.normal)}`);
+  }
+  for (const ph of ['loading', 'missing', 'error']) {
+    const v = placeholderVis.states[ph];
+    if (v.title !== 'visible' || v.artist !== 'visible' || v.progress !== 'visible') {
+      throw new Error(`纯歌词在 ${ph} 状态不应隐藏标题/歌手/进度：${JSON.stringify(v)}`);
+    }
+    if (v.current !== 'hidden' || v.translation !== 'hidden') {
+      throw new Error(`纯歌词在 ${ph} 状态应隐藏歌词/翻译槽：${JSON.stringify(v)}`);
+    }
+  }
+  const noTrackVis = placeholderVis.states['no-track'];
+  if (Object.values(noTrackVis).some((v) => v !== 'hidden')) {
+    throw new Error(`纯歌词无曲目时应隐藏全部组件：${JSON.stringify(noTrackVis)}`);
+  }
+  step('纯歌词：取词中/未找到/出错时保留标题、歌手与进度，只有无曲目才隐藏全部');
 
   // 舞台像素：默认 2560×1440，五个组件都有独立定位槽
   const layoutDefaults = await liteFrame.evaluate(() => ({
@@ -974,9 +1024,36 @@ async function run() {
   await lite.locator('#demoBtn').click();
   await waitFor(async () => (await state()).nowPlaying.status === 'paused', { label: '极简页暂停演示' });
   await waitFor(async () => (await lite.locator('#demoBtn').textContent()) === '继续播放', { label: '极简页继续按钮' });
+  const pausedPure = await waitFor(async () => {
+    const f = lite.frames().find((fr) => fr.url().includes('/overlay'));
+    if (!f) return false;
+    try {
+      const info = await f.evaluate(() => {
+        const root = document.documentElement;
+        const vis = {};
+        for (const name of ['title', 'artist', 'current', 'progress']) {
+          const el = document.querySelector(`.pure__slot--${name}`);
+          vis[name] = el ? getComputedStyle(el).visibility : 'missing';
+        }
+        return {
+          placeholder: root.getAttribute('data-placeholder'),
+          hasTrack: root.getAttribute('data-has-track'),
+          status: root.getAttribute('data-status'),
+          current: document.querySelector('[data-lyric="current"]')?.textContent || '',
+          vis,
+        };
+      });
+      return info.hasTrack === 'true' && info.current.trim() && info.vis.title === 'visible' && info.vis.current === 'visible' ? info : false;
+    } catch { return false; }
+  }, { timeout: 8000, label: '纯歌词暂停后仍显示标题/歌词/进度' });
+  if (pausedPure.placeholder === 'no-track') throw new Error(`纯歌词暂停后不应回落到 no-track：${JSON.stringify(pausedPure)}`);
+  if (pausedPure.status !== 'paused') throw new Error(`纯歌词暂停状态异常：${JSON.stringify(pausedPure)}`);
+  for (const name of ['title', 'artist', 'current', 'progress']) {
+    if (pausedPure.vis[name] !== 'visible') throw new Error(`纯歌词暂停后 ${name} 不可见：${JSON.stringify(pausedPure)}`);
+  }
   await lite.locator('#demoBtn').click();
   await waitFor(async () => (await state()).nowPlaying.status === 'playing', { label: '极简页继续演示' });
-  step('极简页暂停 / 继续演示');
+  step('极简页暂停 / 继续演示，暂停时纯歌词标题/歌词/进度保持显示');
 
   // 复制 OBS 地址
   await lite.locator('#copyBtn').click();
@@ -993,7 +1070,7 @@ async function run() {
   aboutPage.on('pageerror', (e) => aboutErrors.push(`pageerror: ${e.message}`));
   aboutPage.on('console', (m) => { if (m.type() === 'error') aboutErrors.push(`console: ${m.text()}`); });
   await aboutPage.goto(base + '/about/', { waitUntil: 'domcontentloaded' });
-  await aboutPage.waitForFunction(() => document.getElementById('appVersion')?.textContent?.trim() === '1.0.0', null, { timeout: 8000 });
+  await aboutPage.waitForFunction(() => document.getElementById('appVersion')?.textContent?.trim() === '1.0.1', null, { timeout: 8000 });
   const aboutInfo = await aboutPage.evaluate(() => ({
     title: document.title,
     github: Boolean(document.querySelector('a[href="https://github.com/Harrot114514/LyricStage"]')),
@@ -1002,7 +1079,7 @@ async function run() {
     adminLink: Boolean(document.querySelector('a[href^="/admin/"]')),
     version: document.getElementById('appVersion')?.textContent?.trim() || '',
   }));
-  if (!aboutInfo.title.includes('关于') || !aboutInfo.github || !aboutInfo.issues || !aboutInfo.liteLink || !aboutInfo.adminLink || aboutInfo.version !== '1.0.0') {
+    if (!aboutInfo.title.includes('关于') || !aboutInfo.github || !aboutInfo.issues || !aboutInfo.liteLink || !aboutInfo.adminLink || aboutInfo.version !== '1.0.1') {
     throw new Error(`关于页内容异常：${JSON.stringify(aboutInfo)}`);
   }
   const aboutRelevantErrors = aboutErrors.filter((e) => !/favicon|Failed to load resource: the server responded with a status of 404/i.test(e));

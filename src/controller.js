@@ -29,6 +29,39 @@ function normKey(value) {
   return String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+function artistTokens(value) {
+  return normKey(value)
+    .replace(/\b(?:feat|ft|featuring|with)\b\.?/g, ' / ')
+    .split(/[\s]*[\/&,，、;；|·・×]+[\s]*|\s+x\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * 判断两个自动捕获 key 是否指向同一首歌，只允许 smtc:/window: 前缀不同。
+ * 网易云窗口标题的歌手常写成「A/B」，SMTC 可能只报「A」；暂停或内存失效时两者会互相切换，
+ * 不能把它当成换歌而清空歌词。
+ */
+function sameAutoSong(prevKey, nextKey, prevTrack, nextTrack) {
+  if (!prevKey || !nextKey || prevKey === nextKey) return false;
+  if (!/^(?:smtc|window):/.test(prevKey) || !/^(?:smtc|window):/.test(nextKey)) return false;
+  if (!prevTrack || !nextTrack) return false;
+  if (String(prevTrack.appId || '').toLowerCase() !== String(nextTrack.appId || '').toLowerCase()) return false;
+  const ta = normKey(prevTrack.title);
+  const tb = normKey(nextTrack.title);
+  if (!ta || ta !== tb) return false;
+  const aa = cleanText(prevTrack.artist);
+  const ab = cleanText(nextTrack.artist);
+  if (!aa || !ab || aa === '未知歌手' || ab === '未知歌手') return true;
+  if (normKey(aa) === normKey(ab)) return true;
+  const xa = artistTokens(aa);
+  const xb = artistTokens(ab);
+  if (!xa.length || !xb.length) return false;
+  const sa = new Set(xa);
+  const sb = new Set(xb);
+  return xa.every((t) => sb.has(t)) || xb.every((t) => sa.has(t));
+}
+
 function hashText(text) {
   return crypto.createHash('sha1').update(String(text)).digest('hex').slice(0, 12);
 }
@@ -169,6 +202,9 @@ class Controller extends EventEmitter {
     pluginManager = null,
     logger,
     demos = DEMOS,
+    // 自动源短暂丢失时保留最后曲目的宽限时间（测试可调小）。
+    autoHoldGraceMs = 5000,
+    autoHoldPausedMs = 5 * 60 * 1000,
   }) {
     super();
     this.configStore = configStore;
@@ -194,6 +230,9 @@ class Controller extends EventEmitter {
     this._autoChoice = null;
     this._windowClock = null;
     this._memoryLatch = null;
+    this._autoHold = null;
+    this._autoHoldGraceMs = Math.max(0, finiteNumber(autoHoldGraceMs, 5000));
+    this._autoHoldPausedMs = Math.max(0, finiteNumber(autoHoldPausedMs, 5 * 60 * 1000));
     this._pollingPlugins = false;
     this._onSmtcUpdate = null;
     this._lastState = null;
@@ -390,6 +429,31 @@ class Controller extends EventEmitter {
     };
   }
 
+  /**
+   * 网易云暂停时内存时间轴常变成 rawSeconds=-1，同一首歌的 SMTC 会话却还在（可能是 paused）。
+   * 这时继续把「内存失效前的窗口」当作可信来源，配合 _memoryLatch 冻结在最后真实位置，
+   * 避免 key 从 window: 切到 smtc: 造成进度跳变或重新取词。
+   */
+  _latchFallbackWindows() {
+    const latch = this._memoryLatch;
+    if (!latch || !latch.key) return [];
+    const out = [];
+    for (const w of this.smtc.windowSessions) {
+      if (!w.title || w.positionSource === 'netease-memory') continue;
+      const wt = this._windowTrack(w);
+      if (wt.key !== latch.key) continue;
+      const sameApp = this.smtc.sessions.filter((s) =>
+        s.appId === w.appId || (s.providerHint && w.providerHint && s.providerHint === w.providerHint));
+      const conflicting = sameApp.some((s) => {
+        if (s.status === 'playing') return true;
+        const st = this._smtcTrack(s);
+        return !sameAutoSong(wt.key, st.key, wt, st);
+      });
+      if (!conflicting) out.push(w);
+    }
+    return out;
+  }
+
   _pluginTrack(snap) {
     const t = snap.track;
     const title = cleanText(t.title, 200) || '未知歌曲';
@@ -411,8 +475,17 @@ class Controller extends EventEmitter {
     // 网易云内存时间轴可用时，优先于同一应用的 SMTC 会话：
     // 部分客户端版本的 SMTC 状态/时间轴不可靠（甚至把播放中报成暂停），内存时间轴才是真实值。
     const memoryWindows = this.smtc.windowSessions.filter((w) => w.positionSource === 'netease-memory');
-    const memoryProviders = new Set(memoryWindows.map((w) => w.providerHint).filter(Boolean));
-    const memoryAppIds = new Set(memoryWindows.map((w) => w.appId).filter(Boolean));
+    const latchWindows = this._latchFallbackWindows();
+    const preferredWindows = [...memoryWindows];
+    const preferredKeys = new Set(preferredWindows.map((w) => this._windowTrack(w).key));
+    for (const w of latchWindows) {
+      const key = this._windowTrack(w).key;
+      if (preferredKeys.has(key)) continue;
+      preferredKeys.add(key);
+      preferredWindows.push(w);
+    }
+    const memoryProviders = new Set(preferredWindows.map((w) => w.providerHint).filter(Boolean));
+    const memoryAppIds = new Set(preferredWindows.map((w) => w.appId).filter(Boolean));
     const smtcSessions = this.smtc.sessions.filter((s) => {
       if (s.providerHint && memoryProviders.has(s.providerHint)) return false;
       return !memoryAppIds.has(s.appId);
@@ -444,6 +517,8 @@ class Controller extends EventEmitter {
         if (!w.title) return false;
         // 内存时间轴是同一应用更可信的时间源，即使该应用同时上报了 SMTC 也保留。
         if (w.positionSource === 'netease-memory') return true;
+        // 内存失效后仍命中 _memoryLatch 的同一首歌，也继续优先于同应用的暂停 SMTC。
+        if (preferredKeys.has(this._windowTrack(w).key)) return true;
         if (smtcProviders.has(w.providerHint)) return false;
         return !smtcHints.has(`${w.providerHint || ''}|${w.appId || ''}`);
       })
@@ -564,7 +639,14 @@ class Controller extends EventEmitter {
 
   _autoNow(now) {
     const pick = this._pickAuto();
-    if (!pick) return this._idleNow(now);
+    if (!pick) {
+      const held = this._heldAutoNow(now);
+      if (held) return held;
+      this._autoHold = null;
+      this._memoryLatch = null;
+      this._windowClock = null;
+      return this._idleNow(now);
+    }
     const status = pick.status === 'playing' ? 'playing' : 'paused';
     const nowPlaying = {
       status,
@@ -574,7 +656,54 @@ class Controller extends EventEmitter {
       positionSource: pick.positionSource,
       track: pick.track,
     };
-    return this._enrich(nowPlaying, now);
+    const enriched = this._enrich(nowPlaying, now);
+    this._rememberAutoHold(enriched, pick.status, now);
+    return enriched;
+  }
+
+  /**
+   * 自动源短暂消失（原生桥重启、播放器暂停后不再上报、窗口扫描空帧）时保留最后已知曲目，
+   * 避免 _pickAuto 返回 null → _idleNow → 默认主题 no-track 把整屏清空。
+   * 暂停时（网易云进程仍在）一直保留；播放中消失或其它播放器只保留宽限时间，随后回到 idle。
+   */
+  _rememberAutoHold(nowPlaying, rawStatus, now) {
+    this._autoHold = {
+      nowPlaying: { ...nowPlaying, track: nowPlaying.track ? { ...nowPlaying.track } : null },
+      rawStatus,
+      at: now,
+      appId: nowPlaying.track?.appId || '',
+    };
+  }
+
+  _neteaseProcessAlive() {
+    const mem = this.smtc?.neteaseMemory;
+    if (!this.smtc?.available || !mem) return false;
+    const reason = String(mem.reason || '');
+    return !['cloudmusic_not_running', 'bridge_unavailable', 'bridge_error', 'bridge_starting', 'not_running', 'not_reported'].includes(reason);
+  }
+
+  _autoHoldTtlMs(hold) {
+    const isNetease = /cloudmusic/i.test(String(hold?.appId || ''));
+    const alive = isNetease && this._neteaseProcessAlive();
+    if (hold?.rawStatus === 'paused') {
+      if (alive) return Infinity;
+      return isNetease ? this._autoHoldGraceMs : this._autoHoldPausedMs;
+    }
+    return alive ? this._autoHoldPausedMs : this._autoHoldGraceMs;
+  }
+
+  _heldAutoNow(now) {
+    const hold = this._autoHold;
+    if (!hold || !hold.nowPlaying?.track) return null;
+    if (now - hold.at > this._autoHoldTtlMs(hold)) return null;
+    return {
+      status: 'paused',
+      positionMs: hold.nowPlaying.positionMs,
+      durationMs: hold.nowPlaying.durationMs,
+      updatedAt: now,
+      positionSource: hold.nowPlaying.positionSource,
+      track: { ...hold.nowPlaying.track },
+    };
   }
 
   _stageNow(now) {
@@ -743,7 +872,7 @@ class Controller extends EventEmitter {
       })
       .finally(() => {
         if (token !== this._lyricToken) return;
-        if (this.currentTrackKey === key) this._publish();
+        if (this._isCurrent(token, track)) this._publish();
       });
     this._lastLyricsPromise = promise;
     return promise;
@@ -832,7 +961,9 @@ class Controller extends EventEmitter {
   }
 
   _isCurrent(token, track) {
-    return token === this._lyricToken && this.currentTrackKey === track.key;
+    if (token !== this._lyricToken) return false;
+    if (this.currentTrackKey === track.key) return true;
+    return sameAutoSong(track.key, this.currentTrackKey, track, this.currentTrack);
   }
 
   async _resolveAndApply(track, token, override = null) {
@@ -880,8 +1011,21 @@ class Controller extends EventEmitter {
     const now = this._computeNow();
     const nowKey = now.track?.key || null;
     if (nowKey !== this.currentTrackKey) {
+      const prevKey = this.currentTrackKey;
+      const prevTrack = this.currentTrack;
+      const sameSong = sameAutoSong(prevKey, nowKey, prevTrack, now.track) && this.lyrics.status !== 'idle';
+      // 切到真正不同的曲目后，旧的网易云内存位置不再适用于这首歌（同曲换源时保留）。
+      if (!sameSong && this._memoryLatch && this._memoryLatch.key !== nowKey) this._memoryLatch = null;
       this.currentTrackKey = nowKey;
       this.currentTrack = now.track;
+      if (sameSong) {
+        // SMTC ↔ 窗口兜底同曲换源（暂停/内存失效/升级时常见）：保留歌词，不进入 loading，
+        // 默认主题就不会因为一瞬的 loading/missing 把标题、歌手、歌词、进度全部隐藏。
+        if (this.lyrics.status !== 'loading') this.lyricsKey = nowKey;
+        this._adoptAutoLyricKey(prevKey, nowKey, now.track);
+        if (publish) this._publish();
+        return this._lastLyricsPromise || Promise.resolve(this.getState());
+      }
       const promise = this._beginLyrics(nowKey, now.track);
       if (publish) this._publish();
       return promise;
@@ -889,6 +1033,25 @@ class Controller extends EventEmitter {
     this.currentTrack = now.track;
     if (publish) this._publish();
     return Promise.resolve(this.getState());
+  }
+
+  /* 同曲换源时把跟旧 key 绑定的手动锁定/歌词覆盖迁移到新 key，避免换源后丢失。 */
+  _adoptAutoLyricKey(prevKey, nextKey, track) {
+    if (!prevKey || !nextKey || prevKey === nextKey) return;
+    if (this.manualLyric && this.manualLyric.key === prevKey) this.manualLyric.key = nextKey;
+    const overrides = this.config.lyricOverrides;
+    if (overrides && Object.prototype.hasOwnProperty.call(overrides, prevKey)) {
+      if (!Object.prototype.hasOwnProperty.call(overrides, nextKey)) overrides[nextKey] = overrides[prevKey];
+      delete overrides[prevKey];
+      try { this.configStore.save(); } catch {}
+    }
+    // 窗口兜底升级到 SMTC 后，把歌词来源的时长回填给原生桥（与 _applyLyric 一致）。
+    if (this.lyrics.status === 'ready' && this.lyrics.durationMs > 0
+      && String(nextKey).startsWith('smtc:') && typeof this.smtcSource?.setDuration === 'function') {
+      try {
+        this.smtcSource.setDuration(track?.appId, nextKey, this.lyrics.durationMs);
+      } catch {}
+    }
   }
 
   // ───────────────────────────── mode & stage ─────────────────────────────
@@ -903,6 +1066,9 @@ class Controller extends EventEmitter {
     }
     if (changed) {
       this._autoChoice = null;
+      this._autoHold = null;
+      this._memoryLatch = null;
+      this._windowClock = null;
       this.log?.info?.(`播放源切换到：${{ auto: '自动捕获', stage: '点歌台', external: '外部推流' }[mode]}`);
     }
     if (mode === 'stage') this._scheduleStageEnd();

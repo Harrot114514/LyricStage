@@ -1,6 +1,6 @@
 {
   "name": "lyricstage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "LyricStage 歌词舞台 — 面向直播的开放歌词叠加工具，为 OBS 而生",
   "license": "MIT",

@@ -146,6 +146,8 @@
   var stageEl = null;
   var scaleObserver = null;
   var stageScale = 1;
+  var stageViewportW = -1;
+  var stageViewportH = -1;
   var ws = null;
   var wsAttempts = 0;
   var reconnectTimer = null;
@@ -283,6 +285,10 @@
     stageEl.style.height = stageH + 'px';
     var w = window.innerWidth || root.clientWidth || stageW;
     var h = window.innerHeight || root.clientHeight || stageH;
+    /* 记录本次缩放所依据的视口尺寸；渲染循环里发现视口变化会再校正，避免预览 iframe
+     * 初始化后尺寸才稳定时错过 resize/ResizeObserver 而一直停留在错误的缩放比例。 */
+    stageViewportW = window.innerWidth || 0;
+    stageViewportH = window.innerHeight || 0;
     var s = Math.min(w / stageW, h / stageH);
     if (!isFinite(s) || s <= 0) s = 1;
     s = Math.round(s * 100000) / 100000;
@@ -1448,7 +1454,12 @@
     callFrameListeners();
   }
   function safeTick() {
-    try { runTick(); } catch (err) { warnInternal('帧更新失败：', err); }
+    try {
+      var vw = window.innerWidth || 0;
+      var vh = window.innerHeight || 0;
+      if (vw !== stageViewportW || vh !== stageViewportH) applyStageScale();
+      runTick();
+    } catch (err) { warnInternal('帧更新失败：', err); }
   }
   function rafLoop() {
     rafId = requestAnimationFrame(rafLoop);

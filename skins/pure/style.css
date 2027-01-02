@@ -286,11 +286,19 @@
   }
 }
 
-/* 没有音乐、正在加载、未找到歌词时不打扰直播画面；
- * 纯音乐 / 前奏 / 歌词就绪时正常显示。控制台里有完整状态提示。 */
-:root[data-placeholder="no-track"] .pure__slot,
-:root[data-placeholder="loading"] .pure__slot,
-:root[data-placeholder="missing"] .pure__slot,
-:root[data-placeholder="error"] .pure__slot {
+/* 没有音乐时不在直播画面留空标题；纯音乐 / 前奏 / 歌词就绪时正常显示。 */
+:root[data-placeholder="no-track"] .pure__slot {
+  visibility: hidden;
+}
+
+/* 正在取词 / 未找到歌词 / 出错时只隐藏歌词与翻译槽，保留标题、歌手与进度线：
+ * 暂停或换源时歌词可能短暂重新解析，不能因此把整屏内容全部清空。
+ * 控制台里有完整状态提示。 */
+:root[data-placeholder="loading"] .pure__slot--current,
+:root[data-placeholder="loading"] .pure__slot--translation,
+:root[data-placeholder="missing"] .pure__slot--current,
+:root[data-placeholder="missing"] .pure__slot--translation,
+:root[data-placeholder="error"] .pure__slot--current,
+:root[data-placeholder="error"] .pure__slot--translation {
   visibility: hidden;
 }

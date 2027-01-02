@@ -133,7 +133,7 @@ test('健康检查、bootstrap、overlay 组装与静态资源安全', async () 
   const health = await api('GET', '/api/health');
   assert.equal(health.status, 200);
   assert.equal(health.json.ok, true);
-  assert.equal(health.json.version, '1.0.0');
+    assert.equal(health.json.version, '1.0.1');
 
   const boot = await api('GET', '/api/bootstrap');
   assert.equal(boot.status, 200);

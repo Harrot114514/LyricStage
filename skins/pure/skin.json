@@ -4,7 +4,7 @@
   "id": "pure",
   "name": "纯歌词",
   "subtitle": "Lyrics Only · 标题与歌词",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "LyricStage",
   "description": "直播用的极简歌词舞台：标题、歌手、当前歌词、可选翻译，以及一条细细的进度线。每个组件都能单独开关、单独调样式，并且可以在预览里拖动或用像素坐标精确定位。",
   "stage": "stage.html",
